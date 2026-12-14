@@ -36,8 +36,8 @@ work for now.
 
 4. **The masters' own level** in their skills: 100, or lower for some? It sets the top a lesson can reach (`MasterRules.Top`).
 5. **Rennet and Skeletons:** answered, no rule; she remarks on it in her dialogue and teaches anyway (the owner, 2026-12-14).
-6. **Other mods:** answered (the owner, 2026-12-14): KenZzz's Weary teacher gives -50% of the boost, Spent -75% (built); no Dustlife
-   and no Composer. Husbandry waits on an engine hook ("Part 2: other mods").
+6. **Other mods:** answered (the owner, 2026-12-14): KenZzz's Weary teacher gives -50% of the boost, Spent -75% (built); Dustlife and
+   Composer not planned. Husbandry and House of Pancakes wait on an engine change ("Proposal for the owner").
 7. **Multiplayer:** answered, not now (the owner, 2026-12-14).
 8. **A master's faction:** answered (the owner, 2026-12-14): their own, neutral to friendly with everyone and allied with no one, so a
    town changing hands doesn't touch them; and very strong, to live where they live. Open: one faction for all five, or one each
@@ -315,26 +315,46 @@ reflection at run time, does nothing when they are missing, and needs none of th
     a bed (not idle), its collapse is a knock-out (not awake), and its night watch is people standing awake (free to teach). **The
     owner:** a Weary teacher (2 stacks) gives -50% of the boost, Spent (3) -75%; built (`KenZzzLink`, docs/apprenticeship.md). Read by id
     (`StatusEffects.Find("kenzzz.tired")?.On(world, character)`, MeitouClient docs/modding-status-effects.md), never by name.
-  - **Husbandry** (animals): its Animal Handling is a code mod's skill (`ModSkill` `husbandry.handling`). Meitou never passes a mod
-    skill's gains through experience filters (MeitouClient docs/modding.md, experience filters), so squad teaching can't boost it:
-    **needs an engine hook**, not built. If the hook comes, the owner decides on teaching it in squads and on Rennet offering it.
+  - **Husbandry** (animals): its Animal Handling is a code mod's skill (`ModSkill` `husbandry.handling`). Its gains skip the experience
+    filters (Meitou 0.28.2: `CharacterStats.Gain` returns `ModSkills.Of(stat)?.Gain(...)` before `Filtered()` runs), so squad teaching
+    can't boost it: **needs the engine change below**, not built. If it comes, the owner decides on teaching it in squads and on Rennet
+    offering it.
   - **Tin-Fist's House of Pancakes** (restaurant): its cook (job 5301) walks to the Restaurant Stove and waits 10 game minutes under its
-    own bar; nothing in it gives Cooking experience, so there is no gain for teaching to boost. Works alone as it is. If House of Pancakes
-    gives its cooks Cooking experience as `ExperienceSource.Work`, teaching applies with no change here (a test then). It also sets the
-    engine's single task bar slot for its cooks, as Work Bars does.
-  - **Dustlife** (off-screen war; `Dustlife.DustlifeApi` in assembly `Dustlife`, version 2): a settled master's town can change hands.
-    Read `Holder(town)` and `News(sinceSeq)` (keys such as `raid`, `town_changed`; keep `Generation` and the last `Seq`, start again when
-    `Generation` changes). **The owner: not used.** Masters live apart in their own faction and are not touched when a town changes hands;
-    Dustlife's war is fought by factions that hold towns, and theirs holds none.
-  - **PZA's Composer** (story pacing; `PZA.Composer.Meitou.ComposerApi` in `PZAComposer.Meitou`, version 1): propose a gentle beat (kind
-    `apprenticeship.lesson` or `apprenticeship.settled`, not hostile, low intensity, closeness 1) when a master is first met or settles in
-    a town the squad knows, and show the notice on "go" (`NextQuiet(now)` says when the next quiet spell starts). A "no" is still news,
-    which TWR carries. Without Composer every proposal is a go. **The owner: not used** (it adds nothing to squad teaching).
+    own bar; nothing in it gives Cooking experience, so there is no gain for teaching to boost. Works alone as it is. Giving its cooks
+    Cooking experience today would not be enough: the only public gain, `CharacterStats.Gain(stat, amount, cap)`, always passes
+    `ExperienceSource.Other`, and `TeachingRules.Taught` ignores Other, so a mod's Cooking gain is never boosted. **Needs the engine
+    change below.** It also sets the engine's single task bar slot for its cooks, as Work Bars does.
+  - **Dustlife** (off-screen war): **not planned** (the owner, 2026-12-14). Masters live apart in their own faction and are not touched
+    when a town changes hands; Dustlife's war is fought by factions that hold towns, and theirs holds none.
+  - **PZA's Composer** (story pacing): **not planned** (the owner, 2026-12-14): it adds nothing to squad teaching.
   - **Way of the Fist** (fist weapons using Martial Arts; items, not training): if Gorran ever teaches Martial Arts, a line of his could
     point at fist weapons when assembly `WayOfTheFist` is loaded. Flavour only; Gorran's skills are the owner's.
   - **Kenshi Races**: find Skeletons for Rennet's remark by Kenshi Races' race flags, not vanilla race ids (its
     docs/depending-on-kenshi-races.md).
 - Work Bars: still no API (above); nothing until the owner decides on a request.
+
+## Proposal for the owner: an engine change for mods' experience (not opened)
+One MeitouClient PR (into `fork`, org rules) fixes both Husbandry and House of Pancakes. **Not opened; the owner decides.** Read from
+Meitou 0.28.2 (`engine/src/Meitou.Simulation/Bodies/CharacterStats.cs`):
+- today `Gain(stat, amount, cap)` is public and calls the internal `Gain(stat, amount, cap, ExperienceSource.Other)`; a mod skill's
+  number returns `ModSkills.Of(stat)?.Gain(this, amount, cap)` before `Filtered()` runs.
+
+The change:
+1. **A public `CharacterStats.Gain(stat, amount, cap, ExperienceSource source)`**, so a mod can say its gain is Work (a cook at a stove,
+   a trainer at a post). The old overload stays and keeps meaning Other.
+2. **Mod skill gains run through the experience filters** like core stats: the `ExperienceGain`'s `Skill` is the `ModSkill`'s `Stat`
+   number, with its `Level` and `Cap`, and the filtered amount is what the mod skill trains.
+
+With both, Pancakes' cooks and Husbandry's Animal Handling become teachable. On our side the only change is adding the mod skill to the
+taught skills by id (`Skills.Taught`, its name in `Skills.Teachable` and `TeachingRules.Teachable`), plus tests; Cooking is taught already.
+
+What each mod would change to use it:
+- **House of Pancakes**: one new line where a cook finishes at the stove (`Cooking/Cooks.cs`): `stats.Gain(StatsEnumerated.Cooking,
+  amount, cap, ExperienceSource.Work)`. It gives no Cooking experience today, so the amount is Tin-Fist's call.
+- **Husbandry**: one line, the trainer's Animal Handling gain at the training post (`Training/TrainingPost.cs:134`, through
+  `AnimalSkills.Gain` to `skill.Gain(stats, amount)` at `Training/AnimalSkills.cs:129`) passes `ExperienceSource.Work`. The animals' own
+  skills (pack, scout, guard, hunt) stay as they are; animals are not taught.
+- Any other mod: nothing; its gains stay Other and behave as today.
 
 ## Multiplayer (Meitou 0.28+: co-op and clans; read 2026-12-14 from v0.28.2)
 **Not now** (the owner, 2026-12-14): single player first. For when it comes back, what Apprenticeship does today:
