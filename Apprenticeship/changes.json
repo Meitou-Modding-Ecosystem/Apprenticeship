@@ -3,7 +3,8 @@
     "version": "0.2.0",
     "lines": [
       "Squad teaching: someone standing about near a squadmate at work, well ahead of them in that trade, teaches them, and they learn up to twice as fast.",
-      "A notice when a lesson starts, and when someone has learned all their teacher can give. Both can be turned off in the mod's settings."
+      "A notice when a lesson starts, and when someone has learned all their teacher can give. Both can be turned off in the mod's settings.",
+      "Works with Meitou 0.23.0 and newer again."
     ]
   },
   {
