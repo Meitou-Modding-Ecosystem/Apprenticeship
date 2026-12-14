@@ -75,6 +75,13 @@ A master: `Id` (stable: `machinist`, `smith`, `surgeon`, `farmer`, `fighter`; na
 **In this version the masters are not placed in the world yet**, so every master reads `InGame` false and `Teaching` is empty: talk about
 a master only once `InGame` is true.
 
+## Work Bars
+
+When Work Bars 0.2.0 or newer is loaded, `WorkBarsLink` finds its `WorkBarsApi` by reflection at the first snapshot and adds one caption: a
+learner whose gain was boosted in the last second has "taught by Hollin, x1.75" after the bar's caption ("Dried meat (taught by Hollin,
+x1.75)"); everyone else has none. The link registers once for the mod and forwards to the running world's teaching system, so a load adds
+no second caption. Without Work Bars, or with an older one, nothing changes.
+
 ## The Wasteland Remembers
 
 Apprenticeship needs no other mod. When The Wasteland Remembers (TWR) is loaded, `TwrLink` finds its `WastelandApi` by reflection on first
@@ -100,7 +107,7 @@ Settings screen, Mods page, Apprenticeship:
 
 ## Code
 
-- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Masters`: the roster. `MastersApi`: the API above. `TwrLink`, `MasterNews`: the soft link to The Wasteland Remembers and what it is told (below). `KenZzzLink`: KenZzz's Tired stacks. `Skills`: engine skills and sources in the rules' terms, and the trades' names.
+- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Masters`: the roster. `MastersApi`: the API above. `TwrLink`, `MasterNews`: the soft link to The Wasteland Remembers and what it is told (below). `KenZzzLink`: KenZzz's Tired stacks. `WorkBarsLink`: the caption on Work Bars' bars. `Skills`: engine skills and sources in the rules' terms, and the trades' names.
 - `TeachingSystem`: the snapshot, the filter, the notices and saving bonds. `Bonds`: days at lessons per pair. `Availability`: idle, awake, in a fight.
 - `GainLogSystem`: the phase 1 filter and log. `GainTally`: gains counted from any thread, drained by the serial step.
 - Tests (`Apprenticeship.Tests`): the rules, the mappings, and teaching and the gain log in synthetic worlds with the real engine; no game install.

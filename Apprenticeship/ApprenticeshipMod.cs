@@ -35,11 +35,12 @@ public sealed class ApprenticeshipMod : IMod
         WhatsNewWindow.Add(context, context.AddSettings(settings));
 
         var notices = new ConcurrentQueue<string>();
+        var workBars = WorkBarsLink.Live();
         context.AddSystem(TeachingName, _ => new TeachingSystem(settings, text =>
         {
             context.Log(text);
             if (settings.Notices) notices.Enqueue(text);
-        }, TwrLink.Live()), SystemAnchor.End);
+        }, TwrLink.Live(), workBars: workBars), SystemAnchor.End);
         context.AddSystem(SystemName, _ => new GainLogSystem(settings, context.Log), SystemAnchor.End);
         context.AddFrame(frame =>
         {
