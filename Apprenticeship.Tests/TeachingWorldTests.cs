@@ -374,6 +374,26 @@ public class TeachingWorldTests
         Assert.Single(t.Log);                                 // a day with no lessons writes nothing
     }
 
+    [Theory]
+    [InlineData(3.4, "Kite has lost Hollin, after 3 days at lessons together.")]
+    [InlineData(1.0, "Kite has lost Hollin, after 1 day at lessons together.")]
+    [InlineData(0.5, null)]                                   // not long enough to tell
+    public void A_death_after_time_at_lessons_together_is_told(double days, string? expected)
+    {
+        var t = new Town();
+        t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Load(("Kite", "Hollin", days));
+        t.Settle();
+        t.Notices.Clear();
+
+        t.Kill("Hollin");
+        t.Settle();
+        t.Settle();                                           // told once
+
+        Assert.Equal(expected is null ? [] : [expected], t.Notices);
+    }
+
     sealed class Town
     {
         readonly World _world = new(new WorldSettings(), new OpenGroundWalkability((_, _) => 0));
@@ -391,6 +411,12 @@ public class TeachingWorldTests
         public double Bond(string a, string b) => System.Bonds.Days(Lasting(a), Lasting(b));
 
         public string? Caption(string name) => System.Caption(_world, _ids[name]);
+
+        public void Kill(string name)
+        {
+            Assert.True(_world.Characters.TryResolveNext(_ids[name], out int slot));
+            _world.Characters.Cold(slot)!.Medical!.Kill();
+        }
 
         public double Hour => _world.GameHours % 24;
 
