@@ -15,6 +15,10 @@ One of the player's people at work in a trade learns faster while another of the
 - **Boost:** each gain is multiplied by x1.5 at a 10-level gap, rising to x2 at 40 or more. The gain's cap is left alone: it shapes the
   game's curve (amount x ((cap - level) / cap)^2), so lowering it would shrink the gain. Teaching stops 10 levels below the teacher; from
   there the learner trains at the normal rate.
+- **Tired teachers (KenZzz):** with KenZzz loaded, a teacher who is Weary (Tired, 2 stacks) gives half the boost and one who is Spent
+  (3 stacks) a quarter: x2 becomes x1.5 or x1.25. Drowsy (1 stack) changes nothing. The teacher giving the most is chosen, so a fresh
+  squadmate a little less skilled may teach in place of a spent one. Read by the effect's id (`kenzzz.tired`, `KenZzzLink`); without
+  KenZzz no one is tired.
 - **How:** once a second (30 ticks) the serial step works out, for each of the player's people, who stands near and whether they are free
   (`TeachingSystem`); the experience filter reads only that snapshot, from any thread.
 - **Notices** (the interface's notice line, and the game log): "Hollin is teaching Kite cooking, up to level 40." once per teacher, learner
@@ -92,7 +96,7 @@ Settings screen, Mods page, Apprenticeship:
 
 ## Code
 
-- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Masters`: the roster. `MastersApi`: the API above. `TwrLink`, `MasterNews`: the soft link to The Wasteland Remembers and what it is told (below). `Skills`: engine skills and sources in the rules' terms, and the trades' names.
+- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Masters`: the roster. `MastersApi`: the API above. `TwrLink`, `MasterNews`: the soft link to The Wasteland Remembers and what it is told (below). `KenZzzLink`: KenZzz's Tired stacks. `Skills`: engine skills and sources in the rules' terms, and the trades' names.
 - `TeachingSystem`: the snapshot, the filter and the notices. `Availability`: idle, awake, in a fight.
 - `GainLogSystem`: the phase 1 filter and log. `GainTally`: gains counted from any thread, drained by the serial step.
 - Tests (`Apprenticeship.Tests`): the rules, the mappings, and teaching and the gain log in synthetic worlds with the real engine; no game install.

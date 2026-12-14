@@ -7,8 +7,9 @@ namespace Apprenticeship;
 public enum GainSource { Work, Building, FirstAid, Other }
 
 /// <summary>One squadmate as the teacher lookup sees them: an id the engine side understands, their level in the skill being
-/// gained, how far they stand from the learner (world units), whether they are free to teach.</summary>
-public readonly record struct Candidate(int Id, float Level, float Distance, bool Idle, bool Awake, bool InCombat);
+/// gained, how far they stand from the learner (world units), whether they are free to teach, and how tired (KenZzz's Tired stacks, 0 to 3;
+/// 0 without KenZzz).</summary>
+public readonly record struct Candidate(int Id, float Level, float Distance, bool Idle, bool Awake, bool InCombat, int Tired = 0);
 
 /// <summary>What a lesson does to one gain: the multiplier, and the level at which the teacher has nothing more to teach.</summary>
 public readonly record struct Lesson(int Teacher, float Multiplier, float StopLevel);
@@ -30,6 +31,11 @@ public sealed record TeachingSettings
     public float MaxBondBonus { get; init; } = 0.25f;
     /// <summary>Game days of lessons between the same pair for the bond bonus to reach its maximum.</summary>
     public float FullBondDays { get; init; } = 10;
+    /// <summary>
+    /// How much of a lesson's boost a tired teacher loses, by KenZzz's Tired stacks: none (fresh), 1 (Drowsy), 2 (Weary), 3 (Spent). Past the
+    /// list, its last. The owner's numbers: Weary -50%, Spent -75%.
+    /// </summary>
+    public IReadOnlyList<float> TiredCuts { get; init; } = [0, 0, 0.5f, 0.75f];
 }
 
 public static class TeachingRules
@@ -53,26 +59,37 @@ public static class TeachingRules
         return s.MinMultiplier + (s.MaxMultiplier - s.MinMultiplier) * t + bond;
     }
 
+    /// <summary>A multiplier with a tired teacher's cut taken off its boost (the part above 1): x2 with a Weary teacher is x1.5.</summary>
+    public static float Tired(float multiplier, int stacks, TeachingSettings s)
+    {
+        if (stacks <= 0 || s.TiredCuts.Count == 0) return multiplier;
+        float cut = Math.Clamp(s.TiredCuts[Math.Min(stacks, s.TiredCuts.Count - 1)], 0, 1);
+        return 1 + (multiplier - 1) * (1 - cut);
+    }
+
     /// <summary>The level teaching stops at for a teacher of this level.</summary>
     public static float StopLevel(float teacherLevel, TeachingSettings s) => teacherLevel - s.StopsBelow;
 
-    /// <summary>Who teaches this gain, if anyone: the most skilled candidate in range who is idle, awake, out of a fight, and far enough
-    /// ahead. Ties go to the nearer, then the lower id (so the choice never depends on list order).</summary>
+    /// <summary>Who teaches this gain, if anyone: of the candidates in range who are idle, awake, out of a fight and far enough ahead, the
+    /// one giving the most (a tired teacher gives less, <see cref="Tired"/>), then the most skilled, the nearer, the lower id (so the choice
+    /// never depends on list order).</summary>
     public static Lesson? Find(string skill, GainSource source, float learnerLevel, IEnumerable<Candidate> candidates,
         Func<int, float> bondDays, TeachingSettings s)
     {
         if (!s.Enabled || !Teachable.Contains(skill) || !Taught(source)) return null;
         Candidate? best = null;
+        float bestGives = 0;
         foreach (var c in candidates)
         {
             if (!c.Idle || !c.Awake || c.InCombat || c.Distance > s.Range) continue;
             if (c.Level - learnerLevel < s.MinGap || learnerLevel >= StopLevel(c.Level, s)) continue;
-            if (best is not { } b || c.Level > b.Level || (c.Level == b.Level && (c.Distance < b.Distance ||
-                (c.Distance == b.Distance && c.Id < b.Id))))
-                best = c;
+            float gives = Tired(Multiplier(c.Level - learnerLevel, bondDays(c.Id), s), c.Tired, s);
+            if (best is not { } b || gives > bestGives || (gives == bestGives && (c.Level > b.Level || (c.Level == b.Level &&
+                (c.Distance < b.Distance || (c.Distance == b.Distance && c.Id < b.Id))))))
+                (best, bestGives) = (c, gives);
         }
         if (best is not { } t) return null;
-        return new Lesson(t.Id, Multiplier(t.Level - learnerLevel, bondDays(t.Id), s), StopLevel(t.Level, s));
+        return new Lesson(t.Id, bestGives, StopLevel(t.Level, s));
     }
 
     /// <summary>The gain's amount after a lesson. The cap is left as it came: it shapes the game's curve (each gain adds amount x

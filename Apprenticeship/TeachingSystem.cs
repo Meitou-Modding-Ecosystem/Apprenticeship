@@ -12,7 +12,8 @@ namespace Apprenticeship;
 /// gain from that snapshot only, and multiplies the gain. Lessons start and end with a notice. With The Wasteland Remembers 8+ loaded, each
 /// snapshot also reports the time each pair taught, and each graduation (<see cref="TwrLink"/>).
 /// </summary>
-public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<string> notice, TwrLink? twr = null) : IExperienceFilter
+public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<string> notice, TwrLink? twr = null, KenZzzLink? kenzzz = null)
+    : IExperienceFilter
 {
     /// <summary>
     /// Ticks between snapshots: a second at normal speed.
@@ -24,6 +25,8 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     /// see them. <see cref="Candidate.Id"/> is the place in <see cref="Teachers"/>.
     /// </summary>
     sealed record Learner(CharacterId[] Teachers, Candidate[][] BySkill);
+
+    readonly KenZzzLink _kenzzz = kenzzz ?? new KenZzzLink();
 
     /// <summary>
     /// The last snapshot, replaced whole by the serial step and never changed: the filter reads it from any thread.
@@ -99,16 +102,16 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
             twr?.Graduated(Lasting(world, pair.Teacher), Lasting(world, pair.Learner), Skills.Teachable(pair.Skill)!);
         }
 
-        _learners = settings.Teaching ? Snapshot(world, rules.Range) : [];
+        _learners = settings.Teaching ? Snapshot(world, rules.Range, _kenzzz) : [];
     }
 
     /// <summary>
     /// For each of the player's people alive, the others within <paramref name="range"/> as candidates.
     /// </summary>
-    static Dictionary<CharacterId, Learner> Snapshot(World world, float range)
+    static Dictionary<CharacterId, Learner> Snapshot(World world, float range, KenZzzLink kenzzz)
     {
         var chars = world.Characters;
-        var people = new List<(CharacterId Id, Vector3 At, bool Idle, bool Awake, bool InCombat, float[] Levels)>();
+        var people = new List<(CharacterId Id, Vector3 At, bool Idle, bool Awake, bool InCombat, int Tired, float[] Levels)>();
         for (int slot = 0; slot < chars.Previous.Length; slot++)
         {
             ref readonly var hot = ref chars.Previous[slot];
@@ -117,7 +120,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
             var levels = new float[Skills.Taught.Length];
             for (int i = 0; i < levels.Length; i++) levels[i] = stats.Stored(Skills.Taught[i]);
             people.Add((chars.IdOf(slot), hot.Position, Availability.Idle(cold, hot), Availability.Awake(world, slot, cold),
-                Availability.InCombat(cold), levels));
+                Availability.InCombat(cold), kenzzz.Tired(stats), levels));
         }
 
         var learners = new Dictionary<CharacterId, Learner>();
@@ -131,7 +134,8 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
             {
                 bySkill[i] = new Candidate[near.Length];
                 for (int k = 0; k < near.Length; k++)
-                    bySkill[i][k] = new Candidate(k, near[k].Levels[i], Vector3.Distance(near[k].At, me.At), near[k].Idle, near[k].Awake, near[k].InCombat);
+                    bySkill[i][k] = new Candidate(k, near[k].Levels[i], Vector3.Distance(near[k].At, me.At), near[k].Idle, near[k].Awake, near[k].InCombat,
+                        near[k].Tired);
             }
 
             learners[me.Id] = new Learner(near.Select(p => p.Id).ToArray(), bySkill);

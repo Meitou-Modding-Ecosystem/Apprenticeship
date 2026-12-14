@@ -86,6 +86,58 @@ public class TeachingWorldTests
         Assert.Equal(2, t.Notices.Count);
     }
 
+    /// <summary>A stand-in for KenZzz's Tired: stacking, 3 stacks, under an id of this test's own (the engine's effect list is shared).</summary>
+    static StatusEffect StandInTired(string id)
+    {
+        var tired = new StatusEffect(id, "Tired") { Stacking = StatusEffectStacking.Stack, MaxStacks = 3 };
+        StatusEffects.Add(tired);
+        return tired;
+    }
+
+    [Theory]
+    [InlineData(1, 2.0f)]                                     // Drowsy: no cut
+    [InlineData(2, 1.5f)]                                     // Weary: half the boost
+    [InlineData(3, 1.25f)]                                    // Spent: a quarter of it
+    public void A_tired_teacher_gives_less(int stacks, float times)
+    {
+        var id = $"test.tired.{stacks}";
+        var tired = StandInTired(id);
+        var t = new Town(kenzzz: new KenZzzLink(id));
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // x2 when fresh
+        t.Apply(tired, "Hollin", stacks);
+        t.Settle();
+
+        Assert.Equal(times * Alone(), t.Work(cook), 4);
+    }
+
+    [Fact]
+    public void Without_KenZzz_no_teacher_is_tired()
+    {
+        var t = new Town(kenzzz: new KenZzzLink("test.tired.never-registered"));
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Settle();
+
+        Assert.Equal(2 * Alone(), t.Work(cook), 4);
+    }
+
+    [Fact]
+    public void A_fresh_teacher_is_preferred_to_a_spent_one_who_gives_less()
+    {
+        var tired = StandInTired("test.tired.prefer");
+        var t = new Town(kenzzz: new KenZzzLink("test.tired.prefer"));
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // x2, but Spent: x1.25
+        t.Put("Arla", 30, at: new Vector3(60, 0, 0));        // 20 ahead, fresh: x1.67
+        t.Apply(tired, "Hollin", 3);
+        t.Settle();
+
+        t.Work(cook);
+        t.Settle();
+        Assert.Equal(["Arla is teaching Kite cooking, up to level 20."], t.Notices);
+    }
+
     [Fact]
     public void A_modifier_on_the_teacher_does_not_move_what_they_can_teach()
     {
@@ -187,13 +239,18 @@ public class TeachingWorldTests
         readonly World _world = new(new WorldSettings(), new OpenGroundWalkability((_, _) => 0));
         public List<string> Notices { get; } = [];
 
-        public Town(ApprenticeshipSettings? settings = null, TwrLink? twr = null) =>
-            _world.AddSystem(new TeachingSystem(settings ?? new ApprenticeshipSettings(), Notices.Add, twr));
+        public Town(ApprenticeshipSettings? settings = null, TwrLink? twr = null, KenZzzLink? kenzzz = null) =>
+            _world.AddSystem(new TeachingSystem(settings ?? new ApprenticeshipSettings(), Notices.Add, twr, kenzzz));
+
+        readonly Dictionary<string, CharacterId> _ids = [];
+
+        /// <summary>Puts <paramref name="stacks"/> of <paramref name="effect"/> on the named character for a game day.</summary>
+        public void Apply(StatusEffect effect, string name, int stacks) => Assert.True(effect.Apply(_world, _ids[name], 24, stacks));
 
         public CharacterStats Put(string name, float cooking, Vector3 at, bool operating = false, bool player = true)
         {
             var stats = Stats(cooking);
-            _world.Characters.Spawn(new CharacterHot { Health = 100, Position = at },
+            _ids[name] = _world.Characters.Spawn(new CharacterHot { Health = 100, Position = at },
                 new CharacterCold { Name = name, IsPlayer = player, Operating = operating, Stats = stats, Medical = new MedicalState([]) }, 0);
             return stats;
         }
