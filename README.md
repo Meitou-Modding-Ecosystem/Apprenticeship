@@ -6,6 +6,7 @@ the trades, and named masters out in the world sell lessons. Needs no other mod.
 - What the mod does now and its settings: [docs/apprenticeship.md](docs/apprenticeship.md). The full design and its open questions:
   [docs/design.md](docs/design.md).
 - Build and run locally with Visual Studio, VS Code or the terminal (this repo's engine or the installed launcher, deployed to the game): [docs/play.md](docs/play.md).
+- Testing a beta build in the game, step by step: [docs/playtest.md](docs/playtest.md).
 - Setting up the repos on your machine: [docs/local-development.md](docs/local-development.md).
 - Instructing agents on a change that spans repos: [docs/agents-across-repos.md](docs/agents-across-repos.md).
 - Agent rules for the engine pin, versions, CI and releases: [CLAUDE.md](CLAUDE.md) (same as `AGENTS.md`); step-by-step procedures:
