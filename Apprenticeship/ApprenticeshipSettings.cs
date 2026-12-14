@@ -68,6 +68,13 @@ public sealed class ApprenticeshipSettings
     public bool TeachersSpeak { get; set; } = true;
 
     /// <summary>
+    /// A teacher turns to their learner now and then and plays the learner's work clip (<see cref="Demonstrations"/>; the clip needs Meitou 0.29).
+    /// </summary>
+    [Setting("Teachers demonstrate", Hint = "Now and then a teacher turns to their learner and shows them how the work is done. Showing needs Meitou 0.29.",
+        VisibleWhen = nameof(Teaching))]
+    public bool TeachersDemonstrate { get; set; } = true;
+
+    /// <summary>
     /// Phase 1: write every experience gain, counted once a minute, and the player's people's state to the game log. Changes no gain.
     /// </summary>
     [Setting("Log experience gains (test)", Hint = "Writes a summary of every skill gain to the game log once a minute, for the mod's maker.")]

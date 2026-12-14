@@ -490,6 +490,55 @@ public class TeachingWorldTests
         Assert.True(t.Work(cook) > Alone() * 1.4f);
     }
 
+    [Fact]
+    public void A_teacher_turns_to_the_learner_and_shows_them_the_work()
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Operate("Kite", "cooking stove");
+        t.Settle();
+
+        t.Work(cook);
+        t.Settle();
+        Assert.Equal("cooking stove", t.Clip("Hollin")?.Name);
+        Assert.InRange(t.Clip("Hollin")!.Value.Until - t.Tick, 0, Demonstrations.ForSeconds * 30);
+        Assert.Equal(-MathF.PI / 2, t.Yaw("Hollin"), 3);
+        Assert.Null(t.Clip("Kite"));
+
+        // Still teaching a second later: the demonstration plays on.
+        t.Work(cook);
+        t.Settle();
+        Assert.Equal("cooking stove", t.Clip("Hollin")?.Name);
+
+        // The lesson over: the clip stops at once.
+        t.Settle();
+        Assert.Null(t.Clip("Hollin"));
+    }
+
+    [Fact]
+    public void The_setting_stops_demonstrations_and_work_without_a_clip_only_turns_the_teacher()
+    {
+        var quiet = new Town(new ApprenticeshipSettings { TeachersDemonstrate = false });
+        var cook = quiet.Put("Kite", 10, at: Vector3.Zero);
+        quiet.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        quiet.Operate("Kite", "cooking stove");
+        quiet.Settle();
+        quiet.Work(cook);
+        quiet.Settle();
+        Assert.Null(quiet.Clip("Hollin"));
+        Assert.Equal(0, quiet.Yaw("Hollin"));
+
+        var t = new Town();
+        cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Settle();
+        t.Work(cook);
+        t.Settle();
+        Assert.Null(t.Clip("Hollin"));
+        Assert.Equal(-MathF.PI / 2, t.Yaw("Hollin"), 3);
+    }
+
     sealed class Town
     {
         readonly World _world = new(new WorldSettings(), new OpenGroundWalkability((_, _) => 0));
@@ -533,6 +582,20 @@ public class TeachingWorldTests
 
         /// <summary>Makes the named character a slave of <paramref name="owner"/> (their own faction, 0, as SlaverMod's port does).</summary>
         public void Enslave(string name, int owner = 0) => (Cold(name).SlaveState, Cold(name).SlaveOwner) = (1, owner);
+
+        /// <summary>Has the named character work a machine that plays <paramref name="clip"/>.</summary>
+        public void Operate(string name, string clip) => (Cold(name).Operating, Cold(name).OperateClip) = (true, clip);
+
+        /// <summary>The clip a mod has the named character play, and until which tick.</summary>
+        public (string Name, long Until)? Clip(string name) => Cold(name).ModClip is { } c ? (c.Name, c.Until) : null;
+
+        public long Tick => _world.Tick;
+
+        public float Yaw(string name)
+        {
+            Assert.True(_world.Characters.TryResolveNext(_ids[name], out int slot));
+            return _world.Characters.Next[slot].Yaw;
+        }
 
         CharacterCold Cold(string name)
         {

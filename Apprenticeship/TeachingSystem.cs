@@ -141,6 +141,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
             Bonds.Add(Lasting(world, teacher), Lasting(world, learner), days);
 
         Talk(world, hits.Where(p => !_graduated.Contains(p)), days * 24);
+        Show(world, hits.Where(p => !_graduated.Contains(p)));
 
         foreach (var pair in hits.OrderBy(p => p.Learner.Slot).ThenBy(p => p.Skill))
         {
@@ -178,19 +179,83 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     {
         if (!settings.TeachersSpeak || hours <= 0) return;
         double every = TeacherLines.Every(twr?.Version > 0);
-        foreach (var first in pairs.OrderBy(p => p.Teacher.Slot).ThenBy(p => p.Learner.Slot).ThenBy(p => p.Skill).GroupBy(p => p.Teacher)
-                     .Select(g => g.First()))
+        foreach (var first in Firsts(pairs))
         {
             var (since, said) = _talk.GetValueOrDefault(first.Teacher);
             since += hours;
             if (since >= every)
             {
+                FaceLearner(world, first);
                 _say(world, first.Teacher, TeacherLines.Line(Skills.Teachable(first.Skill)!, said));
                 (since, said) = (0, said + 1);
             }
             _talk[first.Teacher] = (since, said);
         }
     }
+
+    /// <summary>
+    /// Each teacher's next demonstration tick and the clip they are playing (<see cref="Demonstrations"/>).
+    /// </summary>
+    readonly Dictionary<CharacterId, (long Next, string? Clip)> _shown = [];
+
+    /// <summary>
+    /// Each teacher in <paramref name="pairs"/> due a demonstration turns to the learner of their first pair and plays that learner's work clip
+    /// for <see cref="Demonstrations.ForSeconds"/>; one no longer teaching stops theirs.
+    /// </summary>
+    void Show(World world, IEnumerable<PairKey> pairs)
+    {
+        var firsts = settings.TeachersDemonstrate ? Firsts(pairs).ToDictionary(p => p.Teacher) : [];
+        foreach (var teacher in _shown.Keys.Where(t => !firsts.ContainsKey(t)).ToList())
+        {
+            if (_shown[teacher].Clip is { } clip && Cold(world, teacher) is { } cold) Demonstrations.Stop(cold, clip);
+            _shown.Remove(teacher);
+        }
+
+        foreach (var (teacher, first) in firsts)
+        {
+            if (_shown.TryGetValue(teacher, out var shown) && world.Tick < shown.Next) continue;
+            _shown[teacher] = (world.Tick + Ticks(world, Demonstrations.EverySeconds), Demonstrate(world, first));
+        }
+    }
+
+    /// <summary>
+    /// The teacher turns to the learner and plays the learner's work clip, if it has one; returns the clip.
+    /// </summary>
+    static string? Demonstrate(World world, PairKey pair)
+    {
+        FaceLearner(world, pair);
+        var chars = world.Characters;
+        if (!chars.TryResolveNext(pair.Learner, out int l) || chars.Cold(l) is not { } learner) return null;
+        if (Cold(world, pair.Teacher) is not { } teacher || Demonstrations.Clip(learner, chars.Previous[l]) is not { } clip) return null;
+
+        Demonstrations.Play(teacher, clip, world.Tick + Ticks(world, Demonstrations.ForSeconds));
+        return clip;
+    }
+
+    /// <summary>
+    /// Turns the pair's teacher to face their learner.
+    /// </summary>
+    static void FaceLearner(World world, PairKey pair)
+    {
+        var chars = world.Characters;
+        if (chars.TryResolveNext(pair.Teacher, out int t) && chars.TryResolveNext(pair.Learner, out int l))
+            Demonstrations.Face(world, t, chars.Next[l].Position);
+    }
+
+    /// <summary>
+    /// Each teacher's first pair, by teacher, learner and skill order.
+    /// </summary>
+    static IEnumerable<PairKey> Firsts(IEnumerable<PairKey> pairs) =>
+        pairs.OrderBy(p => p.Teacher.Slot)
+            .ThenBy(p => p.Learner.Slot)
+            .ThenBy(p => p.Skill)
+            .GroupBy(p => p.Teacher)
+            .Select(g => g.First());
+
+    static long Ticks(World world, int seconds) => (long)Math.Ceiling(seconds / (double)world.TickSeconds);
+
+    static CharacterCold? Cold(World world, CharacterId who) =>
+        world.Characters.TryResolveNext(who, out int slot) ? world.Characters.Cold(slot) : null;
 
     /// <summary>
     /// For each of the player's people who died since the last snapshot, a notice for each living one of the player's people with a bond of at

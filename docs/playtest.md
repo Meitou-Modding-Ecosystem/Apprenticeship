@@ -47,14 +47,20 @@ them Teacher, Near, Far and Patient below. Then in F10 > Characters (Edit charac
 6. **Teacher lines.** Keep a lesson going for 3 game hours (watch the clock; play at top speed).
    - [ ] Teacher says a line over their head about the trade, roughly every 3 game hours of teaching.
    - [ ] Settings > Teachers speak off: no more lines.
-7. **Graduation.** Edit characters: Near's Field Medic to 39. Teach until it passes 40.
+7. **Demonstrations** (Meitou 0.29). While a lesson runs, watch the teacher for 30 seconds at normal speed.
+   - [ ] Every 30 seconds or so the teacher turns to face the learner and, for about 5 seconds, plays the learner's work animation:
+     kneeling for building and first aid, the machine's own animation for cooking, smithing, research and the ore drill.
+   - [ ] Try a few trades. Note any that look wrong (wrong clip, a T-pose, floating) and which trade it was.
+   - [ ] Give the teacher an order mid-demonstration: they stop within a second and obey.
+   - [ ] Settings > Teachers demonstrate off: no more demonstrations.
+8. **Graduation.** Edit characters: Near's Field Medic to 39. Teach until it passes 40.
    - [ ] Notice: "Near has learned all the field medicine Teacher can teach." After that, Near learns at the normal speed from Teacher.
-8. **Daily log line.** Let a game midnight pass after some lessons.
+9. **Daily log line.** Let a game midnight pass after some lessons.
    - [ ] `log.txt` has "Lessons on day N: Teacher taught Near field medicine for X hours; ...".
    - Skipping time (F10 time of day) counts as at most an hour of lessons. That is on purpose.
-9. **Save and load.** Save, quit to the menu, load the save, and teach again.
+10. **Save and load.** Save, quit to the menu, load the save, and teach again.
    - [ ] No errors; the lesson notice appears once again; the Work Bars number is the same as before (bonds are saved).
-10. **Settings.** Settings, Mods page, Apprenticeship.
+11. **Settings.** Settings, Mods page, Apprenticeship.
     - [ ] Squad teaching off: no lessons, no captions. On again: lessons come back.
     - [ ] Top boost 2.0: the caption shows a bigger number. Teacher range 5 m: Teacher has to stand close.
 
