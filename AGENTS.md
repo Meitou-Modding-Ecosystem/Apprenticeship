@@ -70,5 +70,9 @@ A `needs-release` label means the merged change only reaches players after promo
 
 ## This repo
 
-This is the template. A repo created from it keeps this file and replaces this section with its own notes: the mod's folder and slug,
-the frameworks it locks, its docs.
+- The mod: `Apprenticeship/` (id `apprenticeship.mod`, slug `apprenticeship`), tests in `Apprenticeship.Tests/`, solution `Apprenticeship.slnx`.
+  No frameworks locked. "Apprenticeship" is a working title: the name is the owner's open question.
+- `Apprenticeship/TeachingRules.cs` holds the rules free of the engine (unit-tested); the engine side gathers facts and asks them.
+- Docs: [docs/apprenticeship.md](docs/apprenticeship.md) (what is built, settings, code), [docs/design.md](docs/design.md) (the design; its
+  "NEEDS THE USER'S ANSWER" questions are the owner's to answer, never decide them).
+- In-game text is in a British voice; silent vanilla factions stay silent. Check lore on kenshi.wiki before writing it.
