@@ -77,7 +77,7 @@ Settings screen, Mods page, Apprenticeship:
 
 ## Code
 
-- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Masters`: the roster. `MastersApi`: the API above. `Skills`: engine skills and sources in the rules' terms, and the trades' names.
+- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Masters`: the roster. `MastersApi`: the API above. `TwrLink`, `MasterNews`: the soft link to The Wasteland Remembers and what it is told (design "Part 2: other mods"; not called until the masters are in the world). `Skills`: engine skills and sources in the rules' terms, and the trades' names.
 - `TeachingSystem`: the snapshot, the filter and the notices. `Availability`: idle, awake, in a fight.
 - `GainLogSystem`: the phase 1 filter and log. `GainTally`: gains counted from any thread, drained by the serial step.
 - Tests (`Apprenticeship.Tests`): the rules, the mappings, and teaching and the gain log in synthetic worlds with the real engine; no game install.

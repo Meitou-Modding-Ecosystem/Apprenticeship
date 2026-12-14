@@ -27,13 +27,12 @@ in [apprenticeship.md](apprenticeship.md).
 
 ## Open questions (the owner's to answer; don't decide them)
 1. **The mod's name:** answered, Apprenticeship (the owner, 2026-12-14).
-2. **A master as a neighbour in the player's Fiefdom town** (below, "Part 2: settling down"): looks viable; wanted, or only their
-   own places?
-3. **A block of numbers for the dialogue** (GutenStructure `docs/numbers.md`): the next free is 5400-5499, claimed by a PR to
-   GutenStructure.
+2. **A master as a neighbour in the player's Fiefdom town:** answered, later, behind a setting (the owner, 2026-12-14). Their own
+   places first.
+3. **A block of numbers for the dialogue:** answered, claim 5400-5499 (the owner, 2026-12-14). Not claimed yet: the PR to
+   GutenStructure needs someone with push access there.
 4. **The masters' own level** in their skills: 100, or lower for some? It sets the top a lesson can reach (`MasterRules.Top`).
-5. **Rennet refusing Skeletons:** Part 2 (D) says the village "reacts to Skeletons". Make it a rule (a sixth refusal, D only), or
-   drop the line?
+5. **Rennet and Skeletons:** answered, no rule; she remarks on it in her dialogue and teaches anyway (the owner, 2026-12-14).
 
 ## What Meitou already gives us (read from the 0.27.0 DLLs, 2026-12-14)
 - `Meitou.Simulation.Bodies.IExperienceFilter : ITickSystem` (Meitou **0.22.2**+): `float Gain(World, in ExperienceGain)`, or
@@ -123,14 +122,14 @@ then leaves the remote spot for good:
 - **Not into the player's faction** (the owner: an instant level-100 character on your side is overpowered). Fiefdom (teppuM/meitou-fiefdom,
   read 2026-12-14: v0.9.0, commit df30422) can only take a squad into a town as residents through `FiefdomApi.Lend`, which takes
   player-faction squads, so that way is out.
-- **Option, not decided (open question 2): a neighbour in your Fiefdom town.** The master keeps their own faction and squad and moves into
+- **Later, behind a setting (open question 2): a neighbour in your Fiefdom town.** The master keeps their own faction and squad and moves into
   a spare spot just inside or beside the town (`FiefdomApi.GetTowns`: centre and radius), not a resident: Fiefdom doesn't feed, pay or
   command them, and they still teach for cats there. Soft link (found by reflection at run time, never a hard dependency). Read in
   Fiefdom's source (to learn, not copy): its guards go after someone in town only if they are of a race or faction the player marked
   "attack on sight", of a faction at war with the player, or fighting inside the town; its visitors already walk its towns. So a
   peaceful neighbour is left alone. Catches: a town that marks Skeletons or Shek would attack A, B or E (skip such towns); the master
   needs a place to stand and sleep that is not the player's building (a bedroll at the town's edge); keeping a non-player squad in
-  one spot needs checking in the engine. Recommended: their own places first, the neighbour later behind a setting.
+  one spot needs checking in the engine. The owner: their own places first, the neighbour later behind a setting.
 - **Otherwise** the master moves to a place that suits them (one per master, below), and stays
   reachable there. Gossip follows them ("old Tollan finally left the Deadlands").
 - The move happens while the master is out of sight (on the next load of their place), not as a long walk across the map.
@@ -180,7 +179,7 @@ Left out on purpose: Kral (no wiki page to check), "flatskin" (one guard line on
 nothing, or as traveller. Prices are fixed, so the lines carry them.
 
 Every master has the same shape. The student's lines: **"What do you do out here?"** (when the greeting hasn't said it), **"I'd learn
-from you."**, then one line per skill, e.g. **"Teach me robotics. [25,000 cats]"** (35,000 for the second), and **"Not today."** The
+from you."**, then one line per skill, e.g. **"Teach me robotics."** (the game shows the price on the button: 25,000, 35,000 for the second), and **"Not today."** The
 master's lines, by when they are said:
 
 | When | Says |
@@ -243,7 +242,7 @@ master's lines, by when they are said:
 - Too green: You've not done enough of it yet. Come back with blisters.
 - Nothing left: You know it as well as I do now. Better, maybe.
 - Can't pay: That's not enough. The village gives things away. I don't.
-- Refuses a Skeleton (needs a rule, see below): Not you. Folk here still worship Okran, and they'd not stand for it.
+- To a Skeleton student (a remark, then the offer as usual): Folk here still worship Okran. Keep your head down and they'll pretend not to see you.
 - Start: Grab that hoe. Not like that. Here, watch.
 - Done: There. You won't starve, at least.
 - Last: That's the last I'll teach you. I'm done with the fields. There's a house going spare by the wall; I reckon I've earned it.
@@ -265,15 +264,38 @@ master's lines, by when they are said:
 
 Questions this raises: open questions 4 and 5 (top).
 
-## Part 2: other mods (proposal, 2026-12-14)
-The masters API (docs/apprenticeship.md, "Masters API") is for others to read. The other way, Apprenticeship would look for other mods by
-reflection at run time, do nothing when they are missing, and need none of them. For the owner to approve before any is built:
-- **The Wasteland Remembers** (its public modder API): tell its towns' news when a master dies or settles, so towns talk about it; write a
-  lesson into the squad's History; mark each master as one TWR must never make a rival or rename (its leave-alone call, by lasting id).
-  TWR reads the masters API back for its own gossip.
+## Part 2: the masters' records (read from the game data, 2026-12-14)
+How vanilla does what the masters need, read with the engine's loader from the four core files (no data copied):
+- **A named NPC in a town** is a squad template among the town's `residents` (count 1), as Black Desert City's robotics shop is: the
+  template names a `building` (its house), a `leader` (the character), a `dialog leader` (dialogue package), `AI packages` (e.g.
+  Shop-24hr) and `faction`. The town lists it with the others it spawns.
+- **A unique character** is a Character record with `unique` set, a `race`, a `dialogue package` (inheriting a race's base package keeps
+  the ordinary small talk), `dialogue package player`, gear lists and broad stat ints (`combat stats`, `ranged stats`, `strength`).
+- **Exact skill levels** come from a `Stats` record in the character's `stats` list: one float per skill (`robotics`, `weapon smith`,
+  `armour smith`, `bow smith`, `engineer`, `science`, `medic`, `cooking`, `farming`, `labouring`, `heavy weapons`, `blunt`, `defence`, ...).
+  This is where the masters' own level goes (open question 4).
+- **Dialogue**: a DialoguePackage lists `dialogs` (and `inheritsFrom`); a Dialogue has `conditions` (DialogAction records), `lines`
+  (DialogueLine records, the speaker's and the player's choices) and chances.
+- **Paying is vanilla's**: a line gated by `DC_PLAYERMONEY` with a `DA_TAKE_MONEY` effect, as surgeons do; the game adds the price to the
+  choice button itself (" [c.25,000]", engine `DialogueSystem`), so the student's lines carry no price text.
+- **Ours, from the number block** (engine docs/modding.md "Dialogue codes"; a condition only reads, an effect runs in a serial step): one
+  condition, the student's `MasterRules.Check` answer for a master and skill (the DIALOG_ACTION's `tag` names them), compared as a number,
+  so each refusal line tests its own reason; effects for the lesson (raise the skill, remember it per student) and for settling after the
+  last. Planned: condition 5400, effects 5400 and 5401, once the block is claimed.
+- **Made in the data phase** (`IModDataPhase.EditData`, engine docs/modding.md "Data phase"): add the records, then add the masters'
+  squads to the towns' `residents` (`Edit`). B's hermit forge in the Ashlands needs a new place of its own (a town record), the one
+  master not in an existing town.
+
+## Part 2: other mods (2026-12-14)
+The masters API (docs/apprenticeship.md, "Masters API") is for others to read. The other way, Apprenticeship looks for other mods by
+reflection at run time, does nothing when they are missing, and needs none of them.
+- **The Wasteland Remembers** (Meitou-Modding-Ecosystem/TheWastelandRemembers; approved by the owner 2026-12-14): `TwrLink` calls its
+  `WastelandApi` by reflection: `Report` when a master settles or dies (the towns talk about it; lines in `MasterNews`), `Note` for a
+  lesson in the squad's History, and `LeaveAloneId` for each master so TWR never makes one a rival or renames them. Built and unit-tested;
+  called once the masters are in the world. TWR reads the masters API back for its own gossip (a change in TWR, the owner's to approve).
 - **To look at next** (by their org descriptions, not read yet): PZAComposer (story moments: a master's parting remark could be one),
-  Dustlife (a town that falls: what happens to a master settled in it, the same as Fiefdom's "town destroyed" case), KenshiRaces (a
-  race-based refusal must test for Skeletons by race flag, not by vanilla race ids), WayOfTheFist (martial arts: keep E off its ground).
+  Dustlife (a town that falls: what happens to a master settled in it, the same as Fiefdom's "town destroyed" case), KenshiRaces (Rennet's
+  remark to a Skeleton must find Skeletons by race flag, not by vanilla race ids), WayOfTheFist (martial arts: keep E off its ground).
 - Work Bars: still no API (above); nothing until the owner decides on a request.
 
 ## Phases
