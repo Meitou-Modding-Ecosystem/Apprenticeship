@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using GutenStructure.WhatsNew;
 using Meitou.Modding;
 using Meitou.Simulation;
@@ -20,12 +21,29 @@ public sealed class ApprenticeshipMod : IMod
     public const string SystemName = "apprenticeship-gains";
 
     /// <summary>
-    /// Registers the settings, then the gain log (phase 1).
+    /// The teaching system's name.
+    /// </summary>
+    public const string TeachingName = "apprenticeship-teaching";
+
+    /// <summary>
+    /// Registers the settings, squad teaching (its notices shown on the interface's notice line), then the gain log, which sees the gains as
+    /// teaching left them.
     /// </summary>
     public void Initialize(ModContext context)
     {
         var settings = new ApprenticeshipSettings();
         WhatsNewWindow.Add(context, context.AddSettings(settings));
+
+        var notices = new ConcurrentQueue<string>();
+        context.AddSystem(TeachingName, _ => new TeachingSystem(settings, text =>
+        {
+            context.Log(text);
+            if (settings.Notices) notices.Enqueue(text);
+        }), SystemAnchor.End);
         context.AddSystem(SystemName, _ => new GainLogSystem(settings, context.Log), SystemAnchor.End);
+        context.AddFrame(frame =>
+        {
+            while (notices.TryDequeue(out var text)) frame.Notify(text);
+        });
     }
 }

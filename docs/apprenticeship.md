@@ -2,6 +2,24 @@
 
 What the mod does in this version. The plan and the open questions: [design.md](design.md).
 
+## Squad teaching
+
+One of the player's people at work in a trade learns faster while another of them stands near and is far enough ahead in it.
+
+- **Trades:** weapon, armour and bow smithing, engineering, science, robotics, cooking, farming, labouring, field medicine. Fighting skills are
+  left to sparring and the arena.
+- **Gains taught:** only those from doing the work (engine sources `Work`, `Building`, `FirstAid`); any other gain passes untouched.
+- **Teacher:** any of the player's people (any squad) within 15 m (150 world units) who is idle, awake and not fighting, and at least 10
+  levels ahead. The most skilled teaches; ties go to the nearer, then the lower slot. **Idle** is provisional (`Availability`) until the gain
+  log's play session: not working a machine, not in a bed or cage, not carried, and standing or wandering.
+- **Boost:** each gain is multiplied by x1.5 at a 10-level gap, rising to x2 at 40 or more. The gain's cap is left alone: it shapes the
+  game's curve (amount x ((cap - level) / cap)^2), so lowering it would shrink the gain. Teaching stops 10 levels below the teacher; from
+  there the learner trains at the normal rate.
+- **How:** once a second (30 ticks) the serial step works out, for each of the player's people, who stands near and whether they are free
+  (`TeachingSystem`); the experience filter reads only that snapshot, from any thread.
+- **Notices** (the interface's notice line, and the game log): "Hollin is teaching Kite cooking, up to level 40." once per teacher, learner
+  and trade each session; "Kite has learned all the cooking Hollin can teach." when the learner reaches the stop level.
+
 ## Gain log (phase 1, a test build)
 
 Changes nothing in play. With **Log experience gains (test)** on, an experience filter (`IExperienceFilter`) sees every skill gain the
@@ -22,10 +40,13 @@ Meitou already gives us").
 
 Settings screen, Mods page, Apprenticeship:
 
-- **Log experience gains (test)** (off): the gain log above.
+- **Squad teaching** (on): off stops every lesson at the next gain.
+- **Lesson notices** (on, shown while teaching is on): the notices above; they still go to the game log when off.
+- **Log experience gains (test)** (off): the gain log above. It sees gains after teaching has multiplied them.
 
 ## Code
 
-- `TeachingRules.cs`: the rules, free of the engine. `Skills`: engine skills and sources in the rules' terms.
+- `TeachingRules.cs`: the rules, free of the engine. `Skills`: engine skills and sources in the rules' terms, and the trades' names.
+- `TeachingSystem`: the snapshot, the filter and the notices. `Availability`: idle, awake, in a fight.
 - `GainLogSystem`: the phase 1 filter and log. `GainTally`: gains counted from any thread, drained by the serial step.
-- Tests (`Apprenticeship.Tests`): the rules, the mappings, and the gain log in a synthetic world with the real engine; no game install.
+- Tests (`Apprenticeship.Tests`): the rules, the mappings, and teaching and the gain log in synthetic worlds with the real engine; no game install.

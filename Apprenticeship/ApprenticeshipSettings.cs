@@ -9,6 +9,18 @@ namespace Apprenticeship;
 public sealed class ApprenticeshipSettings
 {
     /// <summary>
+    /// Squad teaching: a free squadmate well ahead in a trade, standing near, speeds up the gains of someone doing that work.
+    /// </summary>
+    [Setting("Squad teaching", Hint = "Someone standing about near a squadmate at work, well ahead of them in that trade, teaches them: they learn faster.")]
+    public bool Teaching { get; set; } = true;
+
+    /// <summary>
+    /// A notice when a lesson starts and when the learner has learned all the teacher can give.
+    /// </summary>
+    [Setting("Lesson notices", Hint = "A message when a lesson starts and when someone has learned all their teacher can give.", VisibleWhen = nameof(Teaching))]
+    public bool Notices { get; set; } = true;
+
+    /// <summary>
     /// Phase 1: write every experience gain, counted once a minute, and the player's people's state to the game log. Changes no gain.
     /// </summary>
     [Setting("Log experience gains (test)", Hint = "Writes a summary of every skill gain to the game log once a minute, for the mod's maker.")]

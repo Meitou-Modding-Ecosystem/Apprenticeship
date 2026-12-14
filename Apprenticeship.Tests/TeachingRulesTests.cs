@@ -12,7 +12,7 @@ public class TeachingRulesTests
         var lesson = TeachingRules.Find("Weapon Smith", GainSource.Work, 20,
             [Free(1, 45), Free(2, 60, distance: 400), Free(3, 55), Free(4, 70) with { Idle = false }], NoBond, S);
         Assert.Equal(3, lesson?.Teacher);              // 2 is out of range, 4 is busy
-        Assert.Equal(45, lesson?.Cap);                 // 55 - 10
+        Assert.Equal(45, lesson?.StopLevel);                 // 55 - 10
     }
 
     [Theory]
@@ -54,12 +54,7 @@ public class TeachingRulesTests
         Assert.Equal(expected, TeachingRules.Multiplier(gap, bondDays, S), 3);
 
     [Fact]
-    public void A_lesson_multiplies_the_gain_and_only_ever_lowers_the_cap()
-    {
-        var lesson = new Lesson(1, 2f, 45);
-        Assert.Equal((2f, 45f), TeachingRules.Apply(1f, 101f, lesson));
-        Assert.Equal((2f, 30f), TeachingRules.Apply(1f, 30f, lesson));   // another mod's lower cap stands
-    }
+    public void A_lesson_multiplies_the_amount() => Assert.Equal(3f, TeachingRules.Apply(1.5f, new Lesson(1, 2f, 45)));
 
     [Fact]
     public void Graduation_is_the_stop_level()

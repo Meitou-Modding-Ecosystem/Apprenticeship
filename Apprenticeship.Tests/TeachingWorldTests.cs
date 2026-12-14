@@ -1,0 +1,137 @@
+using System.Numerics;
+using Meitou.Data.Gameplay;
+using Meitou.Data.Gameplay.Bodies;
+using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
+
+namespace Apprenticeship.Tests;
+
+/// <summary>
+/// Squad teaching in synthetic worlds with the real engine: gains made through the game's experience service, as machine work makes them.
+/// </summary>
+public class TeachingWorldTests
+{
+    static readonly XpService Xp = new(new GameConstants { ExpGainMultiplier = 1 }, new BodyOptions());
+    static readonly RaceData Race = new();
+
+    /// <summary>
+    /// What one second of cooking adds to a level-10 cook with no one about.
+    /// </summary>
+    static float Alone()
+    {
+        var stats = Stats(10);
+        Xp.Continuous(stats, Race, StatsEnumerated.Cooking, 1, 1, ExperienceSource.Work);
+        return stats[StatsEnumerated.Cooking] - 10;
+    }
+
+    [Fact]
+    public void A_free_master_nearby_doubles_a_beginners_work_gains()
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // 40 ahead: the full x2
+        t.Settle();
+
+        Assert.True(Alone() > 0.001f, $"alone: {Alone()}");
+        Assert.Equal(2 * Alone(), t.Work(cook), 4);
+    }
+
+    [Theory]
+    [InlineData(400f, false, true, true)]                     // too far
+    [InlineData(50f, true, true, true)]                       // busy at a machine
+    [InlineData(50f, false, false, true)]                     // not one of the player's people
+    [InlineData(50f, false, true, false)]                     // teaching turned off
+    public void No_lesson_unless_a_free_teacher_of_ours_stands_near(float distance, bool operating, bool player, bool teaching)
+    {
+        var t = new Town(new ApprenticeshipSettings { Teaching = teaching });
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(distance, 0, 0), operating: operating, player: player);
+        t.Settle();
+
+        Assert.Equal(Alone(), t.Work(cook), 4);
+    }
+
+    [Fact]
+    public void Gains_that_do_not_come_from_the_work_are_not_taught()
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Settle();
+
+        var plain = Stats(10);
+        Assert.Equal(plain.Gain(StatsEnumerated.Cooking, 1), cook.Gain(StatsEnumerated.Cooking, 1));
+    }
+
+    [Fact]
+    public void A_lesson_is_announced_once_and_graduation_when_the_learner_reaches_the_stop()
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 30, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // stops at 40
+        t.Settle();
+
+        t.Work(cook);
+        t.Work(cook);
+        t.Settle();
+        Assert.Equal(["Hollin is teaching Kite cooking, up to level 40."], t.Notices);
+
+        cook[StatsEnumerated.Cooking] = 40;
+        t.Settle();
+        Assert.Equal("Kite has learned all the cooking Hollin can teach.", t.Notices[^1]);
+        Assert.Equal(2, t.Notices.Count);
+
+        Assert.Equal(Alone40(), t.Work(cook), 4);             // past the stop: the normal rate
+        t.Settle();
+        Assert.Equal(2, t.Notices.Count);
+    }
+
+    static float Alone40()
+    {
+        var stats = Stats(40);
+        Xp.Continuous(stats, Race, StatsEnumerated.Cooking, 1, 1, ExperienceSource.Work);
+        return stats[StatsEnumerated.Cooking] - 40;
+    }
+
+    static CharacterStats Stats(float cooking)
+    {
+        var stats = new CharacterStats();
+        stats[StatsEnumerated.Cooking] = cooking;
+        return stats;
+    }
+
+    /// <summary>
+    /// A world with the teaching system and the player's people on flat ground.
+    /// </summary>
+    sealed class Town
+    {
+        readonly World _world = new(new WorldSettings(), new OpenGroundWalkability((_, _) => 0));
+        public List<string> Notices { get; } = [];
+
+        public Town(ApprenticeshipSettings? settings = null) =>
+            _world.AddSystem(new TeachingSystem(settings ?? new ApprenticeshipSettings(), Notices.Add));
+
+        public CharacterStats Put(string name, float cooking, Vector3 at, bool operating = false, bool player = true)
+        {
+            var stats = Stats(cooking);
+            _world.Characters.Spawn(new CharacterHot { Health = 100, Position = at },
+                new CharacterCold { Name = name, IsPlayer = player, Operating = operating, Stats = stats, Medical = new MedicalState([]) }, 0);
+            return stats;
+        }
+
+        /// <summary>
+        /// Runs past the next snapshot.
+        /// </summary>
+        public void Settle() => _world.RunTicks(TeachingSystem.Refresh + 1);
+
+        /// <summary>
+        /// One second of cooking at the stove: the level it adds.
+        /// </summary>
+        public float Work(CharacterStats stats)
+        {
+            float before = stats[StatsEnumerated.Cooking];
+            Xp.Continuous(stats, Race, StatsEnumerated.Cooking, 1, 1, ExperienceSource.Work);
+            return stats[StatsEnumerated.Cooking] - before;
+        }
+    }
+}

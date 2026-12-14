@@ -46,10 +46,11 @@ mod. Drafted 2026-12-14 in the TWR repo, moved here with the rules (`Apprentices
 - Skills: Weapon / Armour / Bow Smith, Engineering, Science, Robotics, Cooking, Farming, Labouring, Field Medic. Combat skills are
   left to Sparring and the Arena.
 - Sources: Work, Building, FirstAid. Gains from anything else pass untouched.
-- Teacher: a squadmate within 15 m (150 units), idle, awake, not in a fight, at least 10 levels ahead. The most skilled one
-  teaches; ties go to the nearer, then the lower id (deterministic).
-- Boost: x1.5 at a 10-level gap rising to x2.0 at 40. Teaching stops 10 levels below the teacher (the gain's cap is lowered to that;
-  another mod's lower cap stands). Past it the learner trains normally.
+- Teacher: any of the player's people (any squad, not only the learner's) within 15 m (150 units), idle, awake, not in a fight, at
+  least 10 levels ahead. The most skilled one teaches; ties go to the nearer, then the lower id (deterministic).
+- Boost: x1.5 at a 10-level gap rising to x2.0 at 40. Teaching stops 10 levels below the teacher (no teacher is found past
+  it). The gain's cap is not lowered: it shapes the game's curve (amount x ((cap - level) / cap)^2), so lowering it would shrink every
+  gain (found 2026-12-14 in the engine's `CharacterStats.CoreGain`). Past the stop the learner trains normally.
 - Cost: the teacher's time. An idle teacher isn't working.
 
 **Feedback**

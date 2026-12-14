@@ -9,6 +9,39 @@ namespace Apprenticeship;
 public static class Skills
 {
     /// <summary>
+    /// The engine stats a squadmate can teach, in a fixed order (<see cref="Index"/>).
+    /// </summary>
+    public static readonly StatsEnumerated[] Taught =
+    [
+        StatsEnumerated.SmithingWeapon, StatsEnumerated.SmithingArmour, StatsEnumerated.SmithingBow, StatsEnumerated.Engineering,
+        StatsEnumerated.Science, StatsEnumerated.Robotics, StatsEnumerated.Cooking, StatsEnumerated.Farming, StatsEnumerated.Labouring,
+        StatsEnumerated.Medic,
+    ];
+
+    /// <summary>
+    /// The place of <paramref name="stat"/> in <see cref="Taught"/>; -1 when it is not taught.
+    /// </summary>
+    public static int Index(StatsEnumerated stat) => Array.IndexOf(Taught, stat);
+
+    /// <summary>
+    /// The trade as a notice names it ("weapon smithing"); the stat's name for one that is not taught.
+    /// </summary>
+    public static string Trade(StatsEnumerated stat) => stat switch
+    {
+        StatsEnumerated.SmithingWeapon => "weapon smithing",
+        StatsEnumerated.SmithingArmour => "armour smithing",
+        StatsEnumerated.SmithingBow => "bow smithing",
+        StatsEnumerated.Engineering => "engineering",
+        StatsEnumerated.Science => "science",
+        StatsEnumerated.Robotics => "robotics",
+        StatsEnumerated.Cooking => "cooking",
+        StatsEnumerated.Farming => "farming",
+        StatsEnumerated.Labouring => "labouring",
+        StatsEnumerated.Medic => "field medicine",
+        _ => stat.ToString(),
+    };
+
+    /// <summary>
     /// The skill-screen name of <paramref name="stat"/> when it is one a squadmate can teach; null otherwise.
     /// </summary>
     public static string? Teachable(StatsEnumerated stat) => stat switch

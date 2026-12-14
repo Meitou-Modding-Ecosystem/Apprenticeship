@@ -10,15 +10,15 @@ public enum GainSource { Work, Building, FirstAid, Other }
 /// gained, how far they stand from the learner (world units), whether they are free to teach.</summary>
 public readonly record struct Candidate(int Id, float Level, float Distance, bool Idle, bool Awake, bool InCombat);
 
-/// <summary>What a lesson does to one gain: the multiplier and the level the boosted gain may not take the learner past.</summary>
-public readonly record struct Lesson(int Teacher, float Multiplier, float Cap);
+/// <summary>What a lesson does to one gain: the multiplier, and the level at which the teacher has nothing more to teach.</summary>
+public readonly record struct Lesson(int Teacher, float Multiplier, float StopLevel);
 
 public sealed record TeachingSettings
 {
     public bool Enabled { get; init; } = true;
     /// <summary>The teacher must be at least this many levels above the learner for a lesson to start.</summary>
     public float MinGap { get; init; } = 10;
-    /// <summary>Teaching stops this many levels below the teacher: past it the learner trains at the normal rate.</summary>
+    /// <summary>Teaching stops this many levels below the teacher: from there the learner trains at the normal rate.</summary>
     public float StopsBelow { get; init; } = 10;
     public float MinMultiplier { get; init; } = 1.5f;
     public float MaxMultiplier { get; init; } = 2.0f;
@@ -75,9 +75,10 @@ public static class TeachingRules
         return new Lesson(t.Id, Multiplier(t.Level - learnerLevel, bondDays(t.Id), s), StopLevel(t.Level, s));
     }
 
-    /// <summary>The gain after a lesson: its amount multiplied, its cap lowered to the stop level (never raised).</summary>
-    public static (float Amount, float Cap) Apply(float amount, float cap, Lesson lesson) =>
-        (amount * lesson.Multiplier, Math.Min(cap, lesson.Cap));
+    /// <summary>The gain's amount after a lesson. The cap is left as it came: it shapes the game's curve (each gain adds amount x
+    /// ((cap - level) / cap)^2), so lowering it to the stop level would shrink every gain. Teaching stops at the stop level because
+    /// <see cref="Find"/> finds no teacher past it.</summary>
+    public static float Apply(float amount, Lesson lesson) => amount * lesson.Multiplier;
 
     /// <summary>True when the learner has reached all this teacher can give: the moment for "has learned all X can teach".</summary>
     public static bool Graduated(float learnerLevel, float teacherLevel, TeachingSettings s) =>
