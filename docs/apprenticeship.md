@@ -67,6 +67,21 @@ A master: `Id` (stable: `machinist`, `smith`, `surgeon`, `farmer`, `fighter`; na
 **In this version the masters are not placed in the world yet**, so every master reads `InGame` false and `Teaching` is empty: talk about
 a master only once `InGame` is true.
 
+## The Wasteland Remembers
+
+Apprenticeship needs no other mod. When The Wasteland Remembers (TWR) is loaded, `TwrLink` finds its `WastelandApi` by reflection on first
+use and calls it from the serial step; each call checks TWR's `Version` and does nothing on a TWR too old for it.
+
+| When | Call (TWR version) |
+| --- | --- |
+| Each snapshot, for each pair taught since the last | `Teaching(teacher, learner, skill, seconds)` (8): lasting ids, the skill-screen name, game seconds since the last snapshot (a pair with a boosted gain in that time counts for all of it) |
+| A learner graduates (once per pair a session) | `Graduated(teacher, learner, skill)` (8): TWR writes the History line |
+| A master's lesson | `MasterLesson(student, master, skill, town)` (8), else `Note` with the same line (1). Not called until the masters are in the world |
+| A master settles or dies | `Report` (2), lines in `MasterNews`. Not called yet |
+| A master is placed | `LeaveAloneId` (6). Not called yet |
+
+TWR reads `MastersApi.Rows()` back and talks only about masters with `InGame` and `Alive`.
+
 ## Settings
 
 Settings screen, Mods page, Apprenticeship:
@@ -77,7 +92,7 @@ Settings screen, Mods page, Apprenticeship:
 
 ## Code
 
-- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Masters`: the roster. `MastersApi`: the API above. `TwrLink`, `MasterNews`: the soft link to The Wasteland Remembers and what it is told (design "Part 2: other mods"; not called until the masters are in the world). `Skills`: engine skills and sources in the rules' terms, and the trades' names.
+- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Masters`: the roster. `MastersApi`: the API above. `TwrLink`, `MasterNews`: the soft link to The Wasteland Remembers and what it is told (below). `Skills`: engine skills and sources in the rules' terms, and the trades' names.
 - `TeachingSystem`: the snapshot, the filter and the notices. `Availability`: idle, awake, in a fight.
 - `GainLogSystem`: the phase 1 filter and log. `GainTally`: gains counted from any thread, drained by the serial step.
 - Tests (`Apprenticeship.Tests`): the rules, the mappings, and teaching and the gain log in synthetic worlds with the real engine; no game install.

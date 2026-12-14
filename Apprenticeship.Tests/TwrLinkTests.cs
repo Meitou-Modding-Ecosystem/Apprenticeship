@@ -1,9 +1,9 @@
 namespace Apprenticeship.Tests;
 
-// Stand-ins with the shape of TWR's WastelandApi (plain types, static), one current and one too old for most calls.
+// Stand-ins with the shape of TWR's WastelandApi (plain types, static): version 8, version 7 (before teaching and MasterLesson), and 1.
 public static class FakeTwr
 {
-    public const int Version = 7;
+    public const int Version = 8;
     public static readonly List<string> Calls = [];
     public static bool Note(string text) { Calls.Add($"note {text}"); return true; }
     public static bool LeaveAloneId(ulong id, string source) { Calls.Add($"leave {id} {source}"); return true; }
@@ -12,6 +12,31 @@ public static class FakeTwr
         Calls.Add($"report {kind} {place} {weight} {source}");
         return place != "Nowhere";
     }
+    public static bool Teaching(ulong teacher, ulong learner, string skill, double seconds, string source)
+    {
+        Calls.Add(FormattableString.Invariant($"teaching {teacher} {learner} {skill} {seconds} {source}"));
+        return true;
+    }
+    public static bool Graduated(ulong teacher, ulong learner, string skill, string source)
+    {
+        Calls.Add($"graduated {teacher} {learner} {skill} {source}");
+        return true;
+    }
+    public static bool MasterLesson(ulong student, string master, string skill, string town, string source)
+    {
+        Calls.Add($"lesson {student} {master} {skill} {town} {source}");
+        return true;
+    }
+}
+
+public static class Twr7
+{
+    public const int Version = 7;
+    public static readonly List<string> Calls = [];
+    public static bool Note(string text) { Calls.Add($"note {text}"); return true; }
+    public static bool Teaching(ulong teacher, ulong learner, string skill, double seconds, string source) { Calls.Add("teaching"); return true; }
+    public static bool Graduated(ulong teacher, ulong learner, string skill, string source) { Calls.Add("graduated"); return true; }
+    public static bool MasterLesson(ulong student, string master, string skill, string town, string source) { Calls.Add("lesson"); return true; }
 }
 
 public static class OldTwr
@@ -23,7 +48,55 @@ public static class OldTwr
 [Collection(nameof(TwrLinkTests))]
 public class TwrLinkTests
 {
-    public TwrLinkTests() => FakeTwr.Calls.Clear();
+    public TwrLinkTests()
+    {
+        FakeTwr.Calls.Clear();
+        Twr7.Calls.Clear();
+    }
+
+    static RosterMaster Murrow => Masters.Find("surgeon")!;
+
+    [Fact]
+    public void From_version_8_a_master_lesson_goes_to_MasterLesson_and_teaching_is_reported()
+    {
+        var link = new TwrLink(() => typeof(FakeTwr));
+        Assert.True(link.MasterLesson(7, "Kite", Murrow, "Field Medic", "Mongrel"));
+        Assert.True(link.Teaching(1, 2, "Cooking", 1.5));
+        Assert.True(link.Graduated(1, 2, "Cooking"));
+        Assert.Equal([
+            "lesson 7 Doc Murrow Field Medic Mongrel apprenticeship.mod",
+            "teaching 1 2 Cooking 1.5 apprenticeship.mod",
+            "graduated 1 2 Cooking apprenticeship.mod"], FakeTwr.Calls);
+    }
+
+    [Fact]
+    public void Below_version_8_a_master_lesson_falls_back_to_Note_and_the_new_calls_are_not_made()
+    {
+        var link = new TwrLink(() => typeof(Twr7));
+        Assert.True(link.MasterLesson(7, "Kite", Murrow, "Field Medic", "Mongrel"));
+        Assert.False(link.Teaching(1, 2, "Cooking", 1.5));
+        Assert.False(link.Graduated(1, 2, "Cooking"));
+        Assert.Equal(["note Kite took a lesson in field medicine from Doc Murrow at Mongrel."], Twr7.Calls);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(3600.5)]
+    public void Teaching_time_TWR_would_drop_is_not_sent(double seconds)
+    {
+        Assert.False(new TwrLink(() => typeof(FakeTwr)).Teaching(1, 2, "Cooking", seconds));
+        Assert.Empty(FakeTwr.Calls);
+    }
+
+    [Fact]
+    public void A_lesson_with_no_town_still_reads_as_a_sentence()
+    {
+        Assert.True(new TwrLink(() => typeof(FakeTwr)).MasterLesson(7, "Kite", Murrow, "Cooking", ""));
+        Assert.True(new TwrLink(() => typeof(Twr7)).MasterLesson(7, "Kite", Murrow, "Cooking", ""));
+        Assert.Equal("lesson 7 Doc Murrow Cooking  apprenticeship.mod", FakeTwr.Calls[0]);
+        Assert.Equal("note Kite took a lesson in cooking from Doc Murrow.", Twr7.Calls[0]);
+    }
 
     [Fact]
     public void Without_TWR_everything_is_false_and_nothing_throws()
