@@ -234,13 +234,98 @@ public class TeachingWorldTests
     /// <summary>
     /// A world with the teaching system and the player's people on flat ground.
     /// </summary>
+    [Fact]
+    public void Time_at_lessons_builds_a_bond_between_the_two()
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Settle();
+
+        t.Work(cook);
+        t.PassHours(0.5);
+        t.Settle();
+
+        Assert.Equal(0.5 / 24, t.Bond("Kite", "Hollin"), 3);
+        Assert.Equal(t.Bond("Kite", "Hollin"), t.Bond("Hollin", "Kite"));
+    }
+
+    [Fact]
+    public void No_lesson_no_bond_and_a_jump_in_the_clock_counts_an_hour_at_most()
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Settle();
+
+        t.PassHours(5);
+        t.Settle();
+        Assert.Equal(0, t.Bond("Kite", "Hollin"));
+
+        t.Work(cook);
+        t.PassHours(30);
+        t.Settle();
+        Assert.Equal(TeachingSystem.MaxBondHours / 24, t.Bond("Kite", "Hollin"), 3);
+    }
+
+    [Theory]
+    [InlineData(0, 1.75f)]
+    [InlineData(5, 1.875f)]                                   // half a full bond: +0.125
+    [InlineData(10, 2.0f)]                                    // a full bond: +0.25
+    [InlineData(40, 2.0f)]                                    // never more
+    public void A_saved_bond_adds_to_the_boost(double days, float times)
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Load(("Kite", "Hollin", days));
+        t.Settle();
+
+        Assert.Equal(times * Alone(), t.Work(cook), 4);
+    }
+
+    [Fact]
+    public void A_bond_survives_a_save_and_a_load()
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Load(("Kite", "Hollin", 3));
+        t.Settle();
+
+        var saved = new MemoryStream();
+        t.System.Write(saved);
+        var again = new TeachingSystem(new ApprenticeshipSettings(), _ => { });
+        again.Read(new MemoryStream(saved.ToArray()));
+
+        Assert.Equal(3, again.Bonds.Days(t.Lasting("Kite"), t.Lasting("Hollin")), 6);
+    }
+
     sealed class Town
     {
         readonly World _world = new(new WorldSettings(), new OpenGroundWalkability((_, _) => 0));
         public List<string> Notices { get; } = [];
 
         public Town(ApprenticeshipSettings? settings = null, TwrLink? twr = null, KenZzzLink? kenzzz = null) =>
-            _world.AddSystem(new TeachingSystem(settings ?? new ApprenticeshipSettings(), Notices.Add, twr, kenzzz));
+            _world.AddSystem(System = new TeachingSystem(settings ?? new ApprenticeshipSettings(), Notices.Add, twr, kenzzz));
+
+        public TeachingSystem System { get; }
+
+        public ulong Lasting(string name) => _world.LastingIds.GetOrGive(_ids[name]).Value;
+
+        public double Bond(string a, string b) => System.Bonds.Days(Lasting(a), Lasting(b));
+
+        public void PassHours(double hours) => _world.GameHours += hours;
+
+        /// <summary>Loads bonds as a save would, before the first tick.</summary>
+        public void Load(params (string A, string B, double Days)[] bonds)
+        {
+            var saved = new Bonds();
+            foreach (var (a, b, days) in bonds) saved.Add(Lasting(a), Lasting(b), days);
+            var stream = new MemoryStream();
+            saved.Write(stream);
+            System.Read(new MemoryStream(stream.ToArray()));
+        }
 
         readonly Dictionary<string, CharacterId> _ids = [];
 
