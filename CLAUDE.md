@@ -77,4 +77,9 @@ A `needs-release` label means the merged change only reaches players after promo
 - `Apprenticeship/TeachingRules.cs` holds the rules free of the engine (unit-tested); the engine side gathers facts and asks them.
 - Docs: [docs/apprenticeship.md](docs/apprenticeship.md) (what is built, settings, code), [docs/design.md](docs/design.md) (the design; its
   "NEEDS THE USER'S ANSWER" questions are the owner's to answer, never decide them).
-- In-game text is in a British voice; silent vanilla factions stay silent. Check lore on kenshi.wiki before writing it.
+- In-game text is in a British voice; silent vanilla factions stay silent.
+- **Lore, 100%, always (the owner):** every line of dialogue and every lore claim (in-game text, docs, design drafts) is checked before it is
+  written. Check what the game actually does, never what a skill's or item's name suggests: Robotics is first aid for robot limbs and
+  skeletons, Labouring covers mining and running machines such as ore drills, and Kenshi's bows are crossbows (check what they are made
+  of). First choice `https://kenshi.wiki/<page-slug>` (lowercase, hyphenated); write the pages checked next to the lines (design doc or PR).
+  If something can't be checked, leave the line out and ask the owner.
