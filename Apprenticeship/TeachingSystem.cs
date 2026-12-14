@@ -1,5 +1,6 @@
 using System.Numerics;
 using Meitou.Data.Gameplay.Bodies;
+using Meitou.Modding;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using PairKey = (Meitou.Simulation.CharacterId Teacher, Meitou.Simulation.CharacterId Learner, Meitou.Data.Gameplay.Bodies.StatsEnumerated Skill);
@@ -10,11 +11,17 @@ namespace Apprenticeship;
 /// Squad teaching (docs/apprenticeship.md "Squad teaching"): once a second the serial step works out, for each of the player's people, who
 /// could teach them (<see cref="Availability"/>, distance, levels); the experience filter then asks <see cref="TeachingRules.Find"/> for each
 /// gain from that snapshot only, and multiplies the gain. Lessons start and end with a notice. With The Wasteland Remembers 8+ loaded, each
-/// snapshot also reports the time each pair taught, and each graduation (<see cref="TwrLink"/>).
+/// snapshot also reports the time each pair taught, and each graduation (<see cref="TwrLink"/>). Game time at lessons builds each pair's
+/// bond (<see cref="Bonds"/>), saved with the game.
 /// </summary>
 public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<string> notice, TwrLink? twr = null, KenZzzLink? kenzzz = null)
-    : IExperienceFilter
+    : IExperienceFilter, IModSaveData
 {
+    /// <summary>
+    /// The most game hours one snapshot adds to a bond: a jump in the clock (a load, a long sleep skipped) is not a lesson.
+    /// </summary>
+    public const double MaxBondHours = 1;
+
     /// <summary>
     /// Ticks between snapshots: a second at normal speed.
     /// </summary>
@@ -24,7 +31,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     /// The people who might teach one learner (in slot order) and, for each taught skill (<see cref="Skills.Taught"/>), them as the rules
     /// see them. <see cref="Candidate.Id"/> is the place in <see cref="Teachers"/>.
     /// </summary>
-    sealed record Learner(CharacterId[] Teachers, Candidate[][] BySkill);
+    sealed record Learner(CharacterId[] Teachers, Candidate[][] BySkill, float[] BondDays);
 
     readonly KenZzzLink _kenzzz = kenzzz ?? new KenZzzLink();
 
@@ -42,6 +49,12 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     readonly HashSet<PairKey> _announced = [], _taught = [], _graduated = [];
 
     long _next = long.MinValue, _last = long.MinValue;
+    double _lastHours = double.NaN;
+
+    /// <summary>
+    /// Days at lessons for each pair, changed only by the serial step and by <see cref="Read"/>.
+    /// </summary>
+    internal Bonds Bonds { get; } = new();
 
     /// <summary>
     /// The rules' settings from the player's.
@@ -56,7 +69,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         if (!settings.Teaching || Skills.Index(gain.Skill) is var i && i < 0) return gain.Amount;
         if (!_learners.TryGetValue(gain.Character, out var learner)) return gain.Amount;
 
-        var lesson = TeachingRules.Find(Skills.Teachable(gain.Skill)!, Skills.Source(gain.Source), gain.Level, learner.BySkill[i], _ => 0, Rules);
+        var lesson = TeachingRules.Find(Skills.Teachable(gain.Skill)!, Skills.Source(gain.Source), gain.Level, learner.BySkill[i], k => learner.BondDays[k], Rules);
         if (lesson is not { } l) return gain.Amount;
 
         lock (_lock) _hits.Add((learner.Teachers[l.Teacher], gain.Character, gain.Skill));
@@ -73,11 +86,17 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         // Game seconds since the last snapshot: a pair with a boosted gain in that time counts as teaching for all of it.
         var seconds = Math.Min((_last == long.MinValue ? Refresh : world.Tick - _last) * (double)world.TickSeconds, TwrLink.MaxTeachingSeconds);
         _last = world.Tick;
+        // Game days since the last snapshot, for bonds; none for the first one after a load.
+        var days = double.IsNaN(_lastHours) ? 0 : Math.Clamp(world.GameHours - _lastHours, 0, MaxBondHours) / 24;
+        _lastHours = world.GameHours;
 
         HashSet<PairKey> hits;
         lock (_lock) (hits, _hits) = (_hits, []);
 
         var rules = Rules;
+        foreach (var (teacher, learner) in hits.Where(p => !_graduated.Contains(p)).Select(p => (p.Teacher, p.Learner)).Distinct())
+            Bonds.Add(Lasting(world, teacher), Lasting(world, learner), days);
+
         foreach (var pair in hits.OrderBy(p => p.Learner.Slot).ThenBy(p => p.Skill))
         {
             if (_graduated.Contains(pair)) continue;
@@ -102,16 +121,26 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
             twr?.Graduated(Lasting(world, pair.Teacher), Lasting(world, pair.Learner), Skills.Teachable(pair.Skill)!);
         }
 
-        _learners = settings.Teaching ? Snapshot(world, rules.Range, _kenzzz) : [];
+        _learners = settings.Teaching ? Snapshot(world, rules.Range, _kenzzz, Bonds) : [];
     }
 
     /// <summary>
-    /// For each of the player's people alive, the others within <paramref name="range"/> as candidates.
+    /// Saves the bonds (<see cref="Bonds.Write"/>).
     /// </summary>
-    static Dictionary<CharacterId, Learner> Snapshot(World world, float range, KenZzzLink kenzzz)
+    public void Write(Stream stream) => Bonds.Write(stream);
+
+    /// <summary>
+    /// Loads the bonds (<see cref="Bonds.Read"/>).
+    /// </summary>
+    public void Read(Stream stream) => Bonds.Read(stream);
+
+    /// <summary>
+    /// For each of the player's people alive, the others within <paramref name="range"/> as candidates, with their bonds.
+    /// </summary>
+    static Dictionary<CharacterId, Learner> Snapshot(World world, float range, KenZzzLink kenzzz, Bonds bonds)
     {
         var chars = world.Characters;
-        var people = new List<(CharacterId Id, Vector3 At, bool Idle, bool Awake, bool InCombat, int Tired, float[] Levels)>();
+        var people = new List<(CharacterId Id, Vector3 At, bool Idle, bool Awake, bool InCombat, int Tired, float[] Levels, ulong Lasting)>();
         for (int slot = 0; slot < chars.Previous.Length; slot++)
         {
             ref readonly var hot = ref chars.Previous[slot];
@@ -120,7 +149,8 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
             var levels = new float[Skills.Taught.Length];
             for (int i = 0; i < levels.Length; i++) levels[i] = stats.Stored(Skills.Taught[i]);
             people.Add((chars.IdOf(slot), hot.Position, Availability.Idle(cold, hot), Availability.Awake(world, slot, cold),
-                Availability.InCombat(cold), kenzzz.Tired(stats), levels));
+                Availability.InCombat(cold), kenzzz.Tired(stats), levels,
+                bonds.Count == 0 ? 0 : Lasting(world, chars.IdOf(slot))));
         }
 
         var learners = new Dictionary<CharacterId, Learner>();
@@ -138,7 +168,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
                         near[k].Tired);
             }
 
-            learners[me.Id] = new Learner(near.Select(p => p.Id).ToArray(), bySkill);
+            learners[me.Id] = new Learner(near.Select(p => p.Id).ToArray(), bySkill, near.Select(p => (float)bonds.Days(p.Lasting, me.Lasting)).ToArray());
         }
 
         return learners;

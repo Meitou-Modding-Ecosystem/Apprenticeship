@@ -76,7 +76,7 @@ work for now.
 - Rare overhead lines from the teacher while teaching (`World.Bark`, Meitou 0.17+). Squadmates only; British voice.
 - A daily summary line in the log (who taught whom, levels gained by teaching).
 
-**Bonds** (phase 4): days a pair spend at lessons are saved; up to +0.25 on the multiplier after 10 days (`MaxBondBonus`,
+**Bonds** (phase 4, built): days a pair spend at lessons are saved; up to +0.25 on the multiplier after 10 days (`MaxBondBonus`,
 `FullBondDays`). Losing a teacher could be marked, for other mods to read.
 
 **Dropped** (the owner, 2026-12-14): written lessons for now; the teacher's Science scaling the boost (most squads have only one to
