@@ -7,7 +7,7 @@ signed in to the Steam account that will own the item.
 The commands use these values. Set them once per PowerShell window:
 
 ```powershell
-$Repo = "aaallleeeccc/Apprenticeship-"
+$Repo = "Meitou-Modding-Ecosystem/Apprenticeship"
 $Slug = "apprenticeship"
 $Mod = "Apprenticeship"
 $Version = "0.1.0"

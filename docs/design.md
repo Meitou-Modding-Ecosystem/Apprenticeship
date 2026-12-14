@@ -1,8 +1,8 @@
 # Apprenticeship (working title): design
 
 A standalone Meitou code mod: squadmates teach each other the trades, and named masters out in the world sell lessons. Needs no other
-mod. Drafted 2026-12-14 in the TWR repo, moved here with the rules (`Apprenticeship/TeachingRules.cs`) and their tests
-(`Apprenticeship.Tests/TeachingRulesTests.cs`). What is built is in [apprenticeship.md](apprenticeship.md).
+mod. The rules live free of the engine in `Apprenticeship/TeachingRules.cs` and `MasterRules.cs`, with their tests. What is built is
+in [apprenticeship.md](apprenticeship.md).
 
 ## Work Bars (read 2026-12-14: v0.1.1, commit 7f5aca7)
 - **No API for other mods.** Every type is public, but there is no registration hook, event or published state: `WorkBarsSystem` is
@@ -10,36 +10,27 @@ mod. Drafted 2026-12-14 in the TWR repo, moved here with the rules (`Apprentices
 - **Who is working comes from the engine, not Work Bars**: `CharacterCold.Operating` (did machine work this tick) and `OperateSite`
   (the building's id), both public engine state. Apprenticeship reads them directly, so it needs no link to Work Bars at all for that.
 - **Its bar is the engine's single `CharacterCold.ModTaskBar` slot**, set for every worker each tick at `SystemAnchor.End`. A mark of ours on
-  that bar would be overwritten next tick, and our own bar would fight its bar. To show lessons there we'd need from Work Bars (the user
-  approves any PR or note to Beep first):
+  that bar would be overwritten next tick, and our own bar would fight its bar. To show lessons there we'd need from Work Bars (any request to
+  Work Bars goes through the owner first):
   1. a caption hook other mods can register, e.g. a static `WorkBarsApi.AddCaption(Func<World, CharacterId, string?>)` whose text it appends
      to the bar (our "taught by Hollin, x1.7"); or
   2. at least a public static "which characters have a Work Bars bar this tick" so we can leave them alone and show our own mark elsewhere.
 - Until then: lessons show as notices and log lines (phase 3), not on the bar.
 
-## NEEDS THE USER'S ANSWER (asked 2026-12-14; don't decide these without them)
-1. **Masters: new named characters, or vanilla shopkeepers promoted?** Recommended: new named characters standing in existing shops
-   and bars.
-2. **Paying a master: dialogue, or a button on the character?** Dialogue is vanilla's way; a button needs Meitou character actions
-   (not confirmed to exist).
-3. **Which town for each trade's master** (lore checked on kenshi.wiki before proposing).
-4. **The mod's name** ("Apprenticeship" is a working title).
-5. **The numbers** (boost x1.5 to x2, stops 10 below, 15 m range): fine to start, or change?
-6. ~~Part 2 overlaps Mentors Port: drop the masters, make them different, or Part 1 only?~~ **Answered 2026-12-14: (b)**, a few
-   named masters for the top levels, above Mentors Port, in remote places. Part 2 below is rewritten to the owner's shape.
-7. ~~Part 2's open questions~~ **Answered 2026-12-14** (below, "Part 2: answers").
-8. ~~Which masters~~ **Answered 2026-12-14:** all five, A to E as drafted; E at Last Stand in the Spider Plains (not the Stobe's
-   Gamble alternative).
-9. ~~"Settle down" after the last lesson~~ **Answered 2026-12-14:** the master settles in the student's base if possible (Fiefdom),
-   otherwise somewhere that makes sense for them. Below, "Part 2: settling down".
-10. ~~A settled master joins the player's faction?~~ **Answered 2026-12-14: no** (an instant level-100 character on your side is
-   overpowered). So no `FiefdomApi.Lend`. Open instead (question 12): a master as a **neighbour** in a Fiefdom town, keeping their own
-   faction?
-11. ~~Where each master settles~~ **Answered 2026-12-14:** the places in the drafts, as proposed.
-12. **A master as a neighbour in your Fiefdom town** (below, "Part 2: settling down"): wanted, or only their own places?
+## Decisions (the owner, 2026-12-14)
+- Masters are new named characters living in remote, dangerous places (Part 2), not vanilla shopkeepers and not in ordinary towns.
+- A student pays through **dialogue**: dry, Kenshi-style, British voice, lore-accurate.
+- Part 2 sits above Mentors Port rather than competing with it (below, "Other mods doing this").
+- Squad teaching's numbers (x1.5 to x2, stops 10 below the teacher, 15 m) are fine to start; tuned after a play test.
+- All five masters A to E, and the places they settle (below, "Part 2: the masters").
+- A settled master never joins the player's faction.
 
-The owner's Part 2 shape settles 1 (new named characters) and 3 (remote places, not towns' trades); 2 (how a student pays) is still
-open.
+## Open questions (the owner's to answer; don't decide them)
+1. **The mod's name.** "Apprenticeship" is a working title. Suggested: Watch and Learn, Old Hands, Skill Issue, Tricks of the Trade.
+2. **A master as a neighbour in the player's Fiefdom town** (below, "Part 2: settling down"): looks viable; wanted, or only their
+   own places?
+3. **A block of numbers for the dialogue** (GutenStructure `docs/numbers.md`): the next free is 5400-5499, claimed by a PR to
+   GutenStructure.
 
 ## What Meitou already gives us (read from the 0.27.0 DLLs, 2026-12-14)
 - `Meitou.Simulation.Bodies.IExperienceFilter : ITickSystem` (Meitou **0.22.2**+): `float Gain(World, in ExperienceGain)`, or
@@ -71,13 +62,13 @@ open.
 **Feedback**
 - Notice when a lesson starts: "Hollin is teaching Kite Weapon Smith (to level 52)". Once per pair and skill per session.
 - Graduation (`TeachingRules.Graduated`): "Kite has learned all Hollin can teach." The payoff moment.
-- Rare overhead lines from the teacher while teaching (`World.Bark`, Meitou 0.17+). Squadmates only; British voice like TWR.
+- Rare overhead lines from the teacher while teaching (`World.Bark`, Meitou 0.17+). Squadmates only; British voice.
 - A daily summary line in the log (who taught whom, levels gained by teaching).
 
 **Bonds** (phase 4): days a pair spend at lessons are saved; up to +0.25 on the multiplier after 10 days (`MaxBondBonus`,
-`FullBondDays`). Losing a teacher could be marked, and TWR could read it if loaded.
+`FullBondDays`). Losing a teacher could be marked, for other mods to read.
 
-**Dropped** (the user, 2026-12-14): written lessons for now; the teacher's Science scaling the boost (most squads have only one to
+**Dropped** (the owner, 2026-12-14): written lessons for now; the teacher's Science scaling the boost (most squads have only one to
 three researchers, so it would rarely matter).
 
 ## Other mods doing this (Workshop searched 2026-12-14)
@@ -99,7 +90,7 @@ in one go**.
 - A lesson: +10 in the chosen skill, less if the top is nearer (`Levels`): never past 100 or the master's own level. It takes 4 game
   hours; the student stays with the master.
 - Up to **2 lessons per student per master**, each in a different skill. The second is the last: the master makes a parting remark
-  (`Last`), then "settles down" (question 9).
+  (`Last`), then settles down (below).
 - Price in cats (`Price`): **25,000** for a student's first lesson from a master, **35,000** for the second.
 - Refusals, in this order, each with its own line: not their skill; taught enough (2 already); already taught that skill; too green
   (under **40**); nothing left to teach (at the top); can't pay.
@@ -108,12 +99,12 @@ in one go**.
   sets the level (`stats[skill] += levels`). Other mods' experience filters don't see it; say so in the docs when built.
 
 **Still standing from the first draft:** named characters people gossip about; refusals with reasons; the lesson takes time; paid in
-cats; a read-only API (name, skills, place, alive) that TWR's bar talk and Atlas read when both are loaded, the mod working alone without
-it; silent vanilla factions stay silent (no master among them); a master can die, and their skills then have no master. Without TWR the
-master's greeting says what they are.
+cats; a read-only API (name, skills, place, alive) for other mods (The Wasteland Remembers' bar talk and Atlas will gossip about
+them when both are loaded), the mod working alone without them; silent vanilla factions stay silent (no master among them); a master
+can die, and their skills then have no master. Alone, the master's greeting says what they are.
 
 **How a student pays:** dialogue (vanilla's way: a line "I'd learn from you", then one line per skill with the price, and the refusals
-as replies) needs dialogue records and a dialogue code, so a block of 100 numbers. Still open (question 2 above).
+as replies) needs dialogue records and a dialogue code, so a block of 100 numbers (open question 3). Dialogue is decided.
 
 ## Part 2: answers (the owner, 2026-12-14)
 1. **Repeat lessons:** yes, once per skill, at most 2 per master; the second dearer than the first. After the last, the master makes a
@@ -129,11 +120,15 @@ then leaves the remote spot for good:
 - **Not into the player's faction** (the owner: an instant level-100 character on your side is overpowered). Fiefdom (teppuM/meitou-fiefdom,
   read 2026-12-14: v0.9.0, commit df30422) can only take a squad into a town as residents through `FiefdomApi.Lend`, which takes
   player-faction squads, so that way is out.
-- **Option, not decided (question 12): a neighbour in your Fiefdom town.** The master keeps their own faction and squad and moves into
+- **Option, not decided (open question 2): a neighbour in your Fiefdom town.** The master keeps their own faction and squad and moves into
   a spare spot just inside or beside the town (`FiefdomApi.GetTowns`: centre and radius), not a resident: Fiefdom doesn't feed, pay or
-  command them, and they still teach for cats there. Soft link (found by reflection at run time, never a hard dependency). Needs
-  checking before building: that Fiefdom's guards and stewards leave a non-player squad living in the town alone.
-- **Otherwise** the master moves to a place that suits them (one per master in the drafts below, question 11), and stays
+  command them, and they still teach for cats there. Soft link (found by reflection at run time, never a hard dependency). Read in
+  Fiefdom's source (to learn, not copy): its guards go after someone in town only if they are of a race or faction the player marked
+  "attack on sight", of a faction at war with the player, or fighting inside the town; its visitors already walk its towns. So a
+  peaceful neighbour is left alone. Catches: a town that marks Skeletons or Shek would attack A, B or E (skip such towns); the master
+  needs a place to stand and sleep that is not the player's building (a bedroll at the town's edge); keeping a non-player squad in
+  one spot needs checking in the engine. Recommended: their own places first, the neighbour later behind a setting.
+- **Otherwise** the master moves to a place that suits them (one per master, below), and stays
   reachable there. Gossip follows them ("old Tollan finally left the Deadlands").
 - The move happens while the master is out of sight (on the next load of their place), not as a long walk across the map.
 - If a neighbour's town is turned off or destroyed, the master goes to their own place.
@@ -177,13 +172,13 @@ combat master. Names are working names. B keeps the Ashlands (Catun was the fall
 
 ## Phases
 1. **Spike**: a tiny filter that only logs gains for one play session (skills, sources, how often per second). Confirms work XP
-   arrives as expected. Needs one play session from the user.
+   arrives as expected. Needs one play session from the owner.
 2. **Squad teaching**: the engine side (teacher lookup once a second into a cache, the filter reads the cache only), world tests in
    synthetic worlds with the real Meitou DLLs.
 3. **Notices, graduation, log lines.**
 4. **Settings** through Mod Settings: on/off, boost range, teacher range; **bonds**.
 5. **Release** (template CI, `meitou.json` floor 0.22.2 or whatever the template's pin needs).
-6. **Masters**: once the Part 2 questions are answered: records, placement, payment, API; then TWR's gossip on our side.
+6. **Masters**: once the Part 2 questions are answered: records, placement, payment, API; then the API other mods read.
 
 ## Open questions
 - How to tell idle (above). How often Work gains arrive (the filter must be cheap).
