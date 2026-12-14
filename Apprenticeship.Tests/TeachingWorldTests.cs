@@ -25,15 +25,15 @@ public class TeachingWorldTests
     }
 
     [Fact]
-    public void A_free_master_nearby_doubles_a_beginners_work_gains()
+    public void A_free_master_nearby_gives_a_beginner_the_full_boost()
     {
         var t = new Town();
         var cook = t.Put("Kite", 10, at: Vector3.Zero);
-        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // 40 ahead: the full x2
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // 40 ahead: the full x1.75
         t.Settle();
 
         Assert.True(Alone() > 0.001f, $"alone: {Alone()}");
-        Assert.Equal(2 * Alone(), t.Work(cook), 4);
+        Assert.Equal(1.75f * Alone(), t.Work(cook), 4);
     }
 
     [Theory]
@@ -95,16 +95,16 @@ public class TeachingWorldTests
     }
 
     [Theory]
-    [InlineData(1, 2.0f)]                                     // Drowsy: no cut
-    [InlineData(2, 1.5f)]                                     // Weary: half the boost
-    [InlineData(3, 1.25f)]                                    // Spent: a quarter of it
+    [InlineData(1, 1.75f)]                                    // Drowsy: no cut
+    [InlineData(2, 1.375f)]                                    // Weary: half the boost
+    [InlineData(3, 1.1875f)]                                   // Spent: a quarter of it
     public void A_tired_teacher_gives_less(int stacks, float times)
     {
         var id = $"test.tired.{stacks}";
         var tired = StandInTired(id);
         var t = new Town(kenzzz: new KenZzzLink(id));
         var cook = t.Put("Kite", 10, at: Vector3.Zero);
-        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // x2 when fresh
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // x1.75 when fresh
         t.Apply(tired, "Hollin", stacks);
         t.Settle();
 
@@ -119,7 +119,7 @@ public class TeachingWorldTests
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Settle();
 
-        Assert.Equal(2 * Alone(), t.Work(cook), 4);
+        Assert.Equal(1.75f * Alone(), t.Work(cook), 4);
     }
 
     [Fact]
@@ -128,8 +128,8 @@ public class TeachingWorldTests
         var tired = StandInTired("test.tired.prefer");
         var t = new Town(kenzzz: new KenZzzLink("test.tired.prefer"));
         var cook = t.Put("Kite", 10, at: Vector3.Zero);
-        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // x2, but Spent: x1.25
-        t.Put("Arla", 30, at: new Vector3(60, 0, 0));        // 20 ahead, fresh: x1.67
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // x1.75, but Spent: x1.19
+        t.Put("Arla", 30, at: new Vector3(60, 0, 0));        // 20 ahead, fresh: x1.58
         t.Apply(tired, "Hollin", 3);
         t.Settle();
 
