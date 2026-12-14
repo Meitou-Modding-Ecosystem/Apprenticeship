@@ -33,6 +33,9 @@ in [apprenticeship.md](apprenticeship.md).
    GutenStructure needs someone with push access there.
 4. **The masters' own level** in their skills: 100, or lower for some? It sets the top a lesson can reach (`MasterRules.Top`).
 5. **Rennet and Skeletons:** answered, no rule; she remarks on it in her dialogue and teaches anyway (the owner, 2026-12-14).
+6. **Other mods:** KenZzz (tired teachers), Husbandry (if an engine hook comes), Dustlife (a settled master's town falls), PZA's Composer:
+   each choice is in "Part 2: other mods".
+7. **Multiplayer:** teach within a faction or a squad; notices for clients or single player only ("Multiplayer").
 
 ## What Meitou already gives us (read from the 0.27.0 DLLs, 2026-12-14)
 - `Meitou.Simulation.Bodies.IExperienceFilter : ITickSystem` (Meitou **0.22.2**+): `float Gain(World, in ExperienceGain)`, or
@@ -293,10 +296,44 @@ reflection at run time, does nothing when they are missing, and needs none of th
   `WastelandApi` by reflection (docs/apprenticeship.md, "The Wasteland Remembers"): squad teaching time and graduations (TWR 8: its
   teaching titles), master lessons, settling and deaths, and `LeaveAloneId` for each master. TWR reads the masters API back for its
   rumours and Atlas pages.
-- **To look at next** (by their org descriptions, not read yet): PZAComposer (story moments: a master's parting remark could be one),
-  Dustlife (a town that falls: what happens to a master settled in it, the same as Fiefdom's "town destroyed" case), KenshiRaces (Rennet's
-  remark to a Skeleton must find Skeletons by race flag, not by vanilla race ids), WayOfTheFist (martial arts: keep E off its ground).
+- **Ecosystem mods** (read from their source, default branches, 2026-12-14). Each link is optional: found by reflection, nothing when the
+  mod is missing; each gets a world test with it absent and with a stand-in. Proposals; **the owner's choice is open** on each:
+  - **KenZzz** (sleep and stamina; status effects `kenzzz.tired` with 3 stacks, `kenzzz.exhausted`, `kenzzz.rested`). Teaching already
+    reads trained levels, so Tired's -10% a stack and Well rested's +5% don't move who can teach. Already right: KenZzz's sleepers are in
+    a bed (not idle), its collapse is a knock-out (not awake), and its night watch is people standing awake (free to teach). *Owner's
+    choice:* a teacher Tired at 2+ stacks (Weary, Spent) doesn't teach, or teaches at half rate, or no change. Read by id
+    (`StatusEffects.Find("kenzzz.tired")?.On(world, character)`, MeitouClient docs/modding-status-effects.md), never by name.
+  - **Husbandry** (animals): its Animal Handling is a code mod's skill (`ModSkill` `husbandry.handling`). Meitou never passes a mod
+    skill's gains through experience filters (MeitouClient docs/modding.md, experience filters), so squad teaching can't boost it:
+    **needs an engine hook**, not built. *Owner's choice, if the hook comes:* teach it in squads, and have Rennet offer it as a lesson.
+  - **Tin-Fist's House of Pancakes** (restaurant): its cook (job 5301) walks to the Restaurant Stove and waits 10 game minutes under its
+    own bar; nothing in it gives Cooking experience, so there is no gain for teaching to boost. Works alone as it is. If House of Pancakes
+    gives its cooks Cooking experience as `ExperienceSource.Work`, teaching applies with no change here (a test then). It also sets the
+    engine's single task bar slot for its cooks, as Work Bars does.
+  - **Dustlife** (off-screen war; `Dustlife.DustlifeApi` in assembly `Dustlife`, version 2): a settled master's town can change hands.
+    Read `Holder(town)` and `News(sinceSeq)` (keys such as `raid`, `town_changed`; keep `Generation` and the last `Seq`, start again when
+    `Generation` changes). *Owner's choice:* when it falls, the master moves on (home, or the next town) or stays and is harder to reach.
+    Either way, tell TWR (`Report`, a new kind `master-fled`) and keep `MastersApi` `Place` current.
+  - **PZA's Composer** (story pacing; `PZA.Composer.Meitou.ComposerApi` in `PZAComposer.Meitou`, version 1): propose a gentle beat (kind
+    `apprenticeship.lesson` or `apprenticeship.settled`, not hostile, low intensity, closeness 1) when a master is first met or settles in
+    a town the squad knows, and show the notice on "go" (`NextQuiet(now)` says when the next quiet spell starts). A "no" is still news,
+    which TWR carries. Without Composer every proposal is a go. *Owner's choice:* use it or not.
+  - **Way of the Fist** (fist weapons using Martial Arts; items, not training): if Gorran ever teaches Martial Arts, a line of his could
+    point at fist weapons when assembly `WayOfTheFist` is loaded. Flavour only; Gorran's skills are the owner's.
+  - **Kenshi Races**: find Skeletons for Rennet's remark by Kenshi Races' race flags, not vanilla race ids (its
+    docs/depending-on-kenshi-races.md).
 - Work Bars: still no API (above); nothing until the owner decides on a request.
+
+## Multiplayer (Meitou 0.28+: co-op and clans; read 2026-12-14 from v0.28.2)
+What Apprenticeship does today, and what to decide:
+- The simulation runs on the server (a replica gets snapshots), so the experience filter, the snapshot and the TWR calls run there only.
+  Nothing to change for that.
+- `CharacterCold.IsPlayer` is true for every human faction. Squad teaching pairs any two `IsPlayer` people, so on a clans server one
+  clan's member could teach another's. *Proposed fix:* pair only within the same faction. *Owner's choice:* same faction, or same squad.
+- Notices go to the host's screen (the mod's frame callback); a client sees none. Sending them needs a snapshot extra
+  (`RegisterSnapshotExtra`, code-mod API 9) and a higher floor. *Owner's choice:* single player only for notices, or build it.
+- Masters (not built): one master per world, shared by every faction; a student's history is per character, so it already works per
+  player. To check once built: the dialogue's payment and effects run on the server.
 
 ## Phases
 1. **Spike**: a tiny filter that only logs gains for one play session (skills, sources, how often per second). Confirms work XP
