@@ -1,4 +1,4 @@
-# Apprenticeship (working title): design
+# Apprenticeship: design
 
 A standalone Meitou code mod: squadmates teach each other the trades, and named masters out in the world sell lessons. Needs no other
 mod. The rules live free of the engine in `Apprenticeship/TeachingRules.cs` and `MasterRules.cs`, with their tests. What is built is
@@ -26,11 +26,13 @@ in [apprenticeship.md](apprenticeship.md).
 - A settled master never joins the player's faction.
 
 ## Open questions (the owner's to answer; don't decide them)
-1. **The mod's name.** "Apprenticeship" is a working title. Suggested: Watch and Learn, Old Hands, Skill Issue, Tricks of the Trade.
-2. **A master as a neighbour in the player's Fiefdom town** (below, "Part 2: settling down"): looks viable; wanted, or only their
-   own places?
-3. **A block of numbers for the dialogue** (GutenStructure `docs/numbers.md`): the next free is 5400-5499, claimed by a PR to
-   GutenStructure.
+1. **The mod's name:** answered, Apprenticeship (the owner, 2026-12-14).
+2. **A master as a neighbour in the player's Fiefdom town:** answered, later, behind a setting (the owner, 2026-12-14). Their own
+   places first.
+3. **A block of numbers for the dialogue:** answered, claim 5400-5499 (the owner, 2026-12-14). Not claimed yet: the PR to
+   GutenStructure needs someone with push access there.
+4. **The masters' own level** in their skills: 100, or lower for some? It sets the top a lesson can reach (`MasterRules.Top`).
+5. **Rennet and Skeletons:** answered, no rule; she remarks on it in her dialogue and teaches anyway (the owner, 2026-12-14).
 
 ## What Meitou already gives us (read from the 0.27.0 DLLs, 2026-12-14)
 - `Meitou.Simulation.Bodies.IExperienceFilter : ITickSystem` (Meitou **0.22.2**+): `float Gain(World, in ExperienceGain)`, or
@@ -120,14 +122,14 @@ then leaves the remote spot for good:
 - **Not into the player's faction** (the owner: an instant level-100 character on your side is overpowered). Fiefdom (teppuM/meitou-fiefdom,
   read 2026-12-14: v0.9.0, commit df30422) can only take a squad into a town as residents through `FiefdomApi.Lend`, which takes
   player-faction squads, so that way is out.
-- **Option, not decided (open question 2): a neighbour in your Fiefdom town.** The master keeps their own faction and squad and moves into
+- **Later, behind a setting (open question 2): a neighbour in your Fiefdom town.** The master keeps their own faction and squad and moves into
   a spare spot just inside or beside the town (`FiefdomApi.GetTowns`: centre and radius), not a resident: Fiefdom doesn't feed, pay or
   command them, and they still teach for cats there. Soft link (found by reflection at run time, never a hard dependency). Read in
   Fiefdom's source (to learn, not copy): its guards go after someone in town only if they are of a race or faction the player marked
   "attack on sight", of a faction at war with the player, or fighting inside the town; its visitors already walk its towns. So a
   peaceful neighbour is left alone. Catches: a town that marks Skeletons or Shek would attack A, B or E (skip such towns); the master
   needs a place to stand and sleep that is not the player's building (a bedroll at the town's edge); keeping a non-player squad in
-  one spot needs checking in the engine. Recommended: their own places first, the neighbour later behind a setting.
+  one spot needs checking in the engine. The owner: their own places first, the neighbour later behind a setting.
 - **Otherwise** the master moves to a place that suits them (one per master, below), and stays
   reachable there. Gossip follows them ("old Tollan finally left the Deadlands").
 - The move happens while the master is out of sight (on the next load of their place), not as a long walk across the map.
@@ -169,6 +171,132 @@ combat master. Names are working names. B keeps the Ashlands (Catun was the fall
   (working name **Gorran**). The Shek Kingdom talks. *Settles
   at* Admag, the Shek Kingdom's capital in the Stenn Desert (kenshi.wiki *Admag*): the old warrior goes home. *Alternative:* Stobe's Gamble in the far south, where the Karate Drifters
   ("skilled martial artists") and landbat swarms roam (kenshi.wiki *Stobe's Gamble*): a Martial Arts and Dodge master.
+
+## Part 2: the masters' dialogue (draft for the owner's review, 2026-12-14)
+Lines only: no records yet (they need the number block, open question 3). Lore checked on kenshi.wiki 2026-12-14 (*Black Desert City*,
+*Deadlands*, *Ashlands*, *Catun*, *Mongrel*, *Black Scratch*, *Flotsam Village*, *Last Stand*, *Admag*, *World's End*, *Skeleton*).
+Left out on purpose: Kral (no wiki page to check), "flatskin" (one guard line only, not general Shek talk). The student is addressed by
+nothing, or as traveller. Prices are fixed, so the lines carry them.
+
+Every master has the same shape. The student's lines: **"What do you do out here?"** (when the greeting hasn't said it), **"I'd learn
+from you."**, then one line per skill, e.g. **"Teach me robotics."** (the game shows the price on the button: 25,000, 35,000 for the second), and **"Not today."** The
+master's lines, by when they are said:
+
+| When | Says |
+| --- | --- |
+| Greeting | who they are and that they teach, alone with no other mod |
+| Offer, first / second lesson | the skills and the price |
+| Refusals | in `MasterRules.Check`'s order: taught enough, already taught that, too green, nothing left, can't pay (not their skill is never offered as a choice, so it has no line) |
+| Start / done | the 4 hours begin; the lesson lands |
+| Last | after the second lesson: the parting remark, then they settle (below) |
+| Settled | the greeting where they settled; they still teach there |
+
+**A. Tollan (Skeleton, Black Desert City).** Flat and literal.
+- Greeting: I keep this city's machines running. I have done it for a very long time. I also teach, for cats.
+- Offer: Robotics, engineering or science. 25,000 cats. I do not haggle. I have never seen the point.
+- Offer, second: Again? 35,000 this time. You are a larger drain on my attention now.
+- Taught enough: I have taught you twice. A third time would be repetition, and I dislike repetition.
+- Already taught: I taught you that. I remember. I remember everything; it is a fault in my design.
+- Too green: You do not know enough to learn from me. Go and break some cheaper machines first.
+- Nothing left: You know what I know. There is nothing left in here to give you.
+- Can't pay: You are short. I counted. Come back when you are not.
+- Start: Sit there. Do not touch anything that hums. Four hours.
+- Done: That will do. You are less wrong than you were.
+- Last: That is the last of it. The rain has had three of my joints this year. I am going to World's End, where the Machinists keep their University.
+- Settled (World's End): Nothing here rusts while I watch it. I still teach, if you still pay.
+
+**B. Old Ashwright (Skeleton, a hermit's forge by Cat-Lon's Exile).** Few words, all of them about metal.
+- Greeting: Nobody comes here on purpose. I make blades the way the Empire made them. I can show you some of it, if you pay.
+- Offer: Weapons, armour or bows. 25,000 cats. The forge does not run on goodwill.
+- Offer, second: 35,000. The second lesson is the one that sticks, so it costs more.
+- Taught enough: Two lessons is all you get from me. The rest you learn at the anvil, by getting it wrong.
+- Already taught: We did that one. Hit things more and it will come.
+- Too green: You would waste the lesson. Make a hundred bad blades first.
+- Nothing left: Your hands know what mine know. Nothing more to show.
+- Can't pay: Not enough. Iron is cheap out here. My time is not.
+- Start: Watch the colour of the steel. Not me. The steel.
+- Done: Better. Not good. Better.
+- Last: That is all of it. The Legion comes closer every year and the gas comes thicker. I am going to Catun. They say their Scrapmasters are the finest smiths alive. I will see.
+- Settled (Catun): The Scrapmasters are competent. I told them so. They did not take it well.
+
+**C. Doc Murrow (outlaw surgeon, Mongrel).** Gallows humour, tired.
+- Greeting: Made it through the fog in one piece? Shame, I could use the practice. I'm the doctor. I teach as well, for a price.
+- Offer: Stitching or cooking. Same knives, mostly. 25,000 cats.
+- Offer, second: 35,000 this time. Thread doesn't grow on trees. Nothing grows on this island.
+- Taught enough: Twice is plenty. I'm a surgeon, not a school.
+- Already taught: Taught you that already. If it didn't stick, that's on you.
+- Too green: You'd faint. Come back when you've sewn up a few friends.
+- Nothing left: Nothing I know that you don't. Go on, out of my light.
+- Can't pay: Can't do it for that. Food's dear here and I've got mouths to feed.
+- Start: Wash your hands. Then wash them again. Then watch.
+- Done: Right. You'll lose fewer of them now.
+- Last: That's your lot. Years of Fogmen at the gate and stitching up whoever's left. I'm off to Black Scratch while I've still got the legs for it.
+- Settled (Black Scratch): Off the island at last. Turns out I don't miss a thing about it.
+
+**D. Rennet (Holy Nation deserter, Flotsam Village).** Practical, quiet, a little sharp.
+- Greeting: Keep your voice down, we're hidden for a reason. I built most of what you see here. If you want to learn how, it costs.
+- Offer: Farming or labouring. 25,000 cats. The village needs it more than I do.
+- Offer, second: 35,000 now. Roofs don't mend themselves.
+- Taught enough: You've had two lessons. The rest is just work, and you can do that without me.
+- Already taught: I showed you that. Go and dig something.
+- Too green: You've not done enough of it yet. Come back with blisters.
+- Nothing left: You know it as well as I do now. Better, maybe.
+- Can't pay: That's not enough. The village gives things away. I don't.
+- To a Skeleton student (a remark, then the offer as usual): Folk here still worship Okran. Keep your head down and they'll pretend not to see you.
+- Start: Grab that hoe. Not like that. Here, watch.
+- Done: There. You won't starve, at least.
+- Last: That's the last I'll teach you. I'm done with the fields. There's a house going spare by the wall; I reckon I've earned it.
+- Settled (her house): Still here. Just off my feet for once.
+
+**E. Gorran (old Shek, Last Stand).** Proud, blunt, dry about dying.
+- Greeting: I came here to die against the Bugmaster. That was a long time ago. While I wait, I teach the ones worth teaching.
+- Offer: Heavy weapons, the club, or how to stay standing. 25,000 cats. Honour is free. My time is not.
+- Offer, second: 35,000. You came back, so the first lesson hurt enough.
+- Taught enough: Twice I have taught you. A third lesson would make you lazy.
+- Already taught: You have had that lesson. Earn the rest with your own blood.
+- Too green: You would die in the first hour. Come back when you have been beaten more often.
+- Nothing left: There is nothing more I can show you. That is a compliment. Take it.
+- Can't pay: You lack the cats. Lacking is no dishonour. Begging is.
+- Start: Pick it up. Swing. Again. We go until the light changes.
+- Done: You are harder to kill than you were. Good.
+- Last: That is the last lesson. The Bugmaster will not come to me and I am too old to go to him. I will go home to Admag and die in bed. Tell no one.
+- Settled (Admag): Admag is the same. Loud, proud, full of young fools. I like it.
+
+Questions this raises: open questions 4 and 5 (top).
+
+## Part 2: the masters' records (read from the game data, 2026-12-14)
+How vanilla does what the masters need, read with the engine's loader from the four core files (no data copied):
+- **A named NPC in a town** is a squad template among the town's `residents` (count 1), as Black Desert City's robotics shop is: the
+  template names a `building` (its house), a `leader` (the character), a `dialog leader` (dialogue package), `AI packages` (e.g.
+  Shop-24hr) and `faction`. The town lists it with the others it spawns.
+- **A unique character** is a Character record with `unique` set, a `race`, a `dialogue package` (inheriting a race's base package keeps
+  the ordinary small talk), `dialogue package player`, gear lists and broad stat ints (`combat stats`, `ranged stats`, `strength`).
+- **Exact skill levels** come from a `Stats` record in the character's `stats` list: one float per skill (`robotics`, `weapon smith`,
+  `armour smith`, `bow smith`, `engineer`, `science`, `medic`, `cooking`, `farming`, `labouring`, `heavy weapons`, `blunt`, `defence`, ...).
+  This is where the masters' own level goes (open question 4).
+- **Dialogue**: a DialoguePackage lists `dialogs` (and `inheritsFrom`); a Dialogue has `conditions` (DialogAction records), `lines`
+  (DialogueLine records, the speaker's and the player's choices) and chances.
+- **Paying is vanilla's**: a line gated by `DC_PLAYERMONEY` with a `DA_TAKE_MONEY` effect, as surgeons do; the game adds the price to the
+  choice button itself (" [c.25,000]", engine `DialogueSystem`), so the student's lines carry no price text.
+- **Ours, from the number block** (engine docs/modding.md "Dialogue codes"; a condition only reads, an effect runs in a serial step): one
+  condition, the student's `MasterRules.Check` answer for a master and skill (the DIALOG_ACTION's `tag` names them), compared as a number,
+  so each refusal line tests its own reason; effects for the lesson (raise the skill, remember it per student) and for settling after the
+  last. Planned: condition 5400, effects 5400 and 5401, once the block is claimed.
+- **Made in the data phase** (`IModDataPhase.EditData`, engine docs/modding.md "Data phase"): add the records, then add the masters'
+  squads to the towns' `residents` (`Edit`). B's hermit forge in the Ashlands needs a new place of its own (a town record), the one
+  master not in an existing town.
+
+## Part 2: other mods (2026-12-14)
+The masters API (docs/apprenticeship.md, "Masters API") is for others to read. The other way, Apprenticeship looks for other mods by
+reflection at run time, does nothing when they are missing, and needs none of them.
+- **The Wasteland Remembers** (Meitou-Modding-Ecosystem/TheWastelandRemembers; approved by the owner 2026-12-14): `TwrLink` calls its
+  `WastelandApi` by reflection: `Report` when a master settles or dies (the towns talk about it; lines in `MasterNews`), `Note` for a
+  lesson in the squad's History, and `LeaveAloneId` for each master so TWR never makes one a rival or renames them. Built and unit-tested;
+  called once the masters are in the world. TWR reads the masters API back for its own gossip (a change in TWR, the owner's to approve).
+- **To look at next** (by their org descriptions, not read yet): PZAComposer (story moments: a master's parting remark could be one),
+  Dustlife (a town that falls: what happens to a master settled in it, the same as Fiefdom's "town destroyed" case), KenshiRaces (Rennet's
+  remark to a Skeleton must find Skeletons by race flag, not by vanilla race ids), WayOfTheFist (martial arts: keep E off its ground).
+- Work Bars: still no API (above); nothing until the owner decides on a request.
 
 ## Phases
 1. **Spike**: a tiny filter that only logs gains for one play session (skills, sources, how often per second). Confirms work XP

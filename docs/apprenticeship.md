@@ -36,6 +36,37 @@ log (`log.txt` next to the game's executable), each line starting `mod       app
 Amounts are those the game's curve takes, after the XP settings. The `state` lines are for working out who counts as idle (design, "What
 Meitou already gives us").
 
+## Masters API
+
+For other mods: read-only facts about the five masters (design, "Part 2: the masters"), so a mod can gossip about them or mark them on
+a map. Apprenticeship needs no other mod; a reader should need no Apprenticeship either, so find it by reflection and carry on when it is
+missing:
+
+```csharp
+static readonly Type? Masters = AppDomain.CurrentDomain.GetAssemblies()
+    .FirstOrDefault(a => a.GetName().Name == "Apprenticeship")?.GetType("Apprenticeship.MastersApi");
+
+var rows = Masters?.GetMethod("Rows")?.Invoke(null, null) as IEnumerable<IReadOnlyDictionary<string, object>>;
+```
+
+Look it up on first use, not in your mod's `Initialize` (mods load in any order). Safe from any thread; nothing throws. `Version` goes up
+when something is added; nothing is removed or changes meaning.
+
+| Member | What |
+| --- | --- |
+| `int Version` (const) | 1 |
+| `IReadOnlyList<MasterView> All` | The five masters, in a fixed order, in the game or not |
+| `IReadOnlyList<IReadOnlyDictionary<string, object>> Rows()` | `All` as plain rows: `Id`, `Name`, `Skills` (comma-separated), `Region`, `Place`, `InGame`, `Alive`, `Settled` |
+| `MasterView? Find(string id)` | One master by id; null for an unknown id |
+| `IReadOnlyList<MasterView> Teaching(string skill)` | The living masters in the game who teach a skill (skill-screen name, any case) |
+| `int Revision` | Goes up on every change, for caching |
+
+A master: `Id` (stable: `machinist`, `smith`, `surgeon`, `farmer`, `fighter`; names may change), `Name`, `Skills` (skill-screen names, e.g.
+`Weapon Smith`, `Field Medic`, `Melee Defence`), `Region`, `Place` (their home town, or where they settled), `InGame`, `Alive`, `Settled`.
+
+**In this version the masters are not placed in the world yet**, so every master reads `InGame` false and `Teaching` is empty: talk about
+a master only once `InGame` is true.
+
 ## Settings
 
 Settings screen, Mods page, Apprenticeship:
@@ -46,7 +77,7 @@ Settings screen, Mods page, Apprenticeship:
 
 ## Code
 
-- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Skills`: engine skills and sources in the rules' terms, and the trades' names.
+- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Masters`: the roster. `MastersApi`: the API above. `TwrLink`, `MasterNews`: the soft link to The Wasteland Remembers and what it is told (design "Part 2: other mods"; not called until the masters are in the world). `Skills`: engine skills and sources in the rules' terms, and the trades' names.
 - `TeachingSystem`: the snapshot, the filter and the notices. `Availability`: idle, awake, in a fight.
 - `GainLogSystem`: the phase 1 filter and log. `GainTally`: gains counted from any thread, drained by the serial step.
 - Tests (`Apprenticeship.Tests`): the rules, the mappings, and teaching and the gain log in synthetic worlds with the real engine; no game install.
