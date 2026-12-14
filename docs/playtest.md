@@ -65,6 +65,7 @@ them Teacher, Near, Far and Patient below. Then in F10 > Characters (Edit charac
 - **A loss.** After a day or more of lessons together, kill Teacher (dev console, Insert: select Teacher, type `kill`).
   - [ ] Notice: "Near has lost Teacher, after 1 day at lessons together."
 - **KenZzz** loaded: a Weary teacher gives half the boost, a Spent one a quarter (the Work Bars number shows it).
+- **Fiefdom** loaded: a squadmate settled in a Fiefdom town gets no lessons and teaches no one; rejoined, they teach again.
 - **The Wasteland Remembers** loaded: teacher lines are a quarter as frequent; lessons and graduations show up in TWR's records.
 
 ## Send back
