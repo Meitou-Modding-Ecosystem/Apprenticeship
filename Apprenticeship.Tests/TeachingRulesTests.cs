@@ -45,11 +45,11 @@ public class TeachingRulesTests
 
     [Theory]
     [InlineData(10, 0, 1.5)]
-    [InlineData(25, 0, 1.75)]
-    [InlineData(40, 0, 2.0)]
-    [InlineData(90, 0, 2.0)]                           // never past the maximum
-    [InlineData(40, 5, 2.125)]                         // half a full bond
-    [InlineData(40, 50, 2.25)]                         // the bond's bonus is capped
+    [InlineData(25, 0, 1.625)]
+    [InlineData(40, 0, 1.75)]
+    [InlineData(90, 0, 1.75)]                          // never past the maximum
+    [InlineData(40, 5, 1.875)]                         // half a full bond
+    [InlineData(40, 50, 2.0)]                          // the bond's bonus is capped
     public void The_multiplier_grows_with_the_gap_and_the_bond(float gap, float bondDays, float expected) =>
         Assert.Equal(expected, TeachingRules.Multiplier(gap, bondDays, S), 3);
 

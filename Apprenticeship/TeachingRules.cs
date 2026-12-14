@@ -22,7 +22,7 @@ public sealed record TeachingSettings
     /// <summary>Teaching stops this many levels below the teacher: from there the learner trains at the normal rate.</summary>
     public float StopsBelow { get; init; } = 10;
     public float MinMultiplier { get; init; } = 1.5f;
-    public float MaxMultiplier { get; init; } = 2.0f;
+    public float MaxMultiplier { get; init; } = 1.75f;
     /// <summary>The gap (levels) at which the multiplier reaches its maximum.</summary>
     public float FullGap { get; init; } = 40;
     /// <summary>How near the teacher must stand (world units; about decimetres).</summary>
@@ -59,7 +59,7 @@ public static class TeachingRules
         return s.MinMultiplier + (s.MaxMultiplier - s.MinMultiplier) * t + bond;
     }
 
-    /// <summary>A multiplier with a tired teacher's cut taken off its boost (the part above 1): x2 with a Weary teacher is x1.5.</summary>
+    /// <summary>A multiplier with a tired teacher's cut taken off its boost (the part above 1): x1.75 with a Weary teacher is x1.375.</summary>
     public static float Tired(float multiplier, int stacks, TeachingSettings s)
     {
         if (stacks <= 0 || s.TiredCuts.Count == 0) return multiplier;

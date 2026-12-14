@@ -21,7 +21,7 @@ in [apprenticeship.md](apprenticeship.md).
 - Masters are new named characters living in remote, dangerous places (Part 2), not vanilla shopkeepers and not in ordinary towns.
 - A student pays through **dialogue**: dry, Kenshi-style, British voice, lore-accurate.
 - Part 2 sits above Mentors Port rather than competing with it (below, "Other mods doing this").
-- Squad teaching's numbers (x1.5 to x2, stops 10 below the teacher, 15 m) are fine to start; tuned after a play test.
+- Squad teaching's numbers (x1.5 to x1.75, stops 10 below the teacher, 15 m) are fine to start; tuned after a play test.
 - All five masters A to E, and the places they settle (below, "Part 2: the masters").
 - A settled master never joins the player's faction.
 
@@ -65,7 +65,7 @@ work for now.
 - Sources: Work, Building, FirstAid. Gains from anything else pass untouched.
 - Teacher: any of the player's people (any squad, not only the learner's) within 15 m (150 units), idle, awake, not in a fight, at
   least 10 levels ahead. The most skilled one teaches; ties go to the nearer, then the lower id (deterministic).
-- Boost: x1.5 at a 10-level gap rising to x2.0 at 40. Teaching stops 10 levels below the teacher (no teacher is found past
+- Boost: x1.5 at a 10-level gap rising to x1.75 at 40 (the owner, 2026-12-14: was x2.0; with a full bond the top is x2.0). Teaching stops 10 levels below the teacher (no teacher is found past
   it). The gain's cap is not lowered: it shapes the game's curve (amount x ((cap - level) / cap)^2), so lowering it would shrink every
   gain (found 2026-12-14 in the engine's `CharacterStats.CoreGain`). Past the stop the learner trains normally.
 - Cost: the teacher's time. An idle teacher isn't working.

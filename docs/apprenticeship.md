@@ -12,11 +12,11 @@ One of the player's people at work in a trade learns faster while another of the
 - **Teacher:** any of the player's people (any squad) within 15 m (150 world units) who is idle, awake and not fighting, and at least 10
   levels ahead. Levels are the trained ones (`CharacterStats.Stored`): injuries, drugs and other mods' effects don't move them. The most skilled teaches; ties go to the nearer, then the lower slot. **Idle** is provisional (`Availability`) until the gain
   log's play session: not working a machine, not in a bed or cage, not carried, and standing or wandering.
-- **Boost:** each gain is multiplied by x1.5 at a 10-level gap, rising to x2 at 40 or more. The gain's cap is left alone: it shapes the
+- **Boost:** each gain is multiplied by x1.5 at a 10-level gap, rising to x1.75 at 40 or more. The gain's cap is left alone: it shapes the
   game's curve (amount x ((cap - level) / cap)^2), so lowering it would shrink the gain. Teaching stops 10 levels below the teacher; from
   there the learner trains at the normal rate.
 - **Tired teachers (KenZzz):** with KenZzz loaded, a teacher who is Weary (Tired, 2 stacks) gives half the boost and one who is Spent
-  (3 stacks) a quarter: x2 becomes x1.5 or x1.25. Drowsy (1 stack) changes nothing. The teacher giving the most is chosen, so a fresh
+  (3 stacks) a quarter: x1.75 becomes x1.375 or x1.19. Drowsy (1 stack) changes nothing. The teacher giving the most is chosen, so a fresh
   squadmate a little less skilled may teach in place of a spent one. Read by the effect's id (`kenzzz.tired`, `KenZzzLink`); without
   KenZzz no one is tired.
 - **How:** once a second (30 ticks) the serial step works out, for each of the player's people, who stands near and whether they are free
