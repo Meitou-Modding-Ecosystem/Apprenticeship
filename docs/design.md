@@ -78,7 +78,7 @@ three researchers, so it would rarely matter).
 ## Other mods doing this (Workshop searched 2026-12-14)
 - **Part 1 (squadmates teaching each other): nothing found.**
 - **Part 2 overlaps "[Meitou Client] Mentors Port"** (Workshop 3844431079, dxseba, GPL-3.0; a port of KENSHI: MENTORS, 3834394158). From
-  its Workshop page (read 2026-12-14; no source is published, so its rules are from the description): talk to a non-hostile NPC whose
+  its Workshop page (read 2026-12-14; rebuilt for Meitou 0.28.1 that day, with its C# source in a zip; the rules here are from the description): talk to a non-hostile NPC whose
   trade fits and pick "Can you teach me something?" (or Ctrl+Shift+T); a window offers +1 or +5 levels in skills the NPC knows at 20 or
   more, for cats; training stops 5 below the teacher and **at 60**; prices rise with the level and the teacher's skill, attributes 1.5x.
   The page also showed "removed from the community" and "incompatible with Kenshi" to a logged-out reader: check before relying on it.
@@ -366,7 +366,7 @@ What each mod would change to use it:
 2. **Squad teaching**: the engine side (teacher lookup once a second into a cache, the filter reads the cache only), world tests in
    synthetic worlds with the real Meitou DLLs.
 3. **Notices, graduation, log lines.**
-4. **Settings** through Mod Settings: on/off, boost range, teacher range; **bonds**.
+4. **Settings** through Mod Settings: on/off, boost range, teacher range, levels ahead; **bonds** (built).
 5. **Release** (template CI, `meitou.json` floor 0.22.2 or whatever the template's pin needs).
 6. **Masters**: once the Part 2 questions are answered: records, placement, payment, API; then the API other mods read.
 

@@ -102,6 +102,10 @@ TWR reads `MastersApi.Rows()` back and talks only about masters with `InGame` an
 Settings screen, Mods page, Apprenticeship:
 
 - **Squad teaching** (on): off stops every lesson at the next gain.
+- **Lowest boost** (x1.5, 1.1 to 2.5) and **Top boost** (x1.75, 1.1 to 3): the boost at the smallest gap that teaches and at 40 levels
+  ahead, before bonds. A top boost below the lowest counts as the lowest.
+- **Teacher range (m)** (15, 5 to 50): how near a teacher must stand.
+- **Levels ahead** (10, 5 to 30): how far ahead a teacher must be, and how close to the teacher lessons stop.
 - **Lesson notices** (on, shown while teaching is on): the notices above; they still go to the game log when off.
 - **Log experience gains (test)** (off): the gain log above. It sees gains after teaching has multiplied them.
 

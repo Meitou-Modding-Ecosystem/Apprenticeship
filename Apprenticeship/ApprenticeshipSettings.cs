@@ -15,6 +15,47 @@ public sealed class ApprenticeshipSettings
     public bool Teaching { get; set; } = true;
 
     /// <summary>
+    /// The boost at the smallest gap that teaches (<see cref="TeachingSettings.MinMultiplier"/>).
+    /// </summary>
+    [Setting("Lowest boost", Hint = "How much faster a learner learns from a teacher only just far enough ahead.", Min = 1.1, Max = 2.5, Step = 0.05,
+        VisibleWhen = nameof(Teaching))]
+    public float LowestBoost { get; set; } = 1.5f;
+
+    /// <summary>
+    /// The boost at a gap of 40 levels or more, before bonds (<see cref="TeachingSettings.MaxMultiplier"/>). Never below <see cref="LowestBoost"/>.
+    /// </summary>
+    [Setting("Top boost", Hint = "How much faster a learner learns from a teacher 40 or more levels ahead, before time together adds to it.", Min = 1.1,
+        Max = 3, Step = 0.05, VisibleWhen = nameof(Teaching))]
+    public float TopBoost { get; set; } = 1.75f;
+
+    /// <summary>
+    /// How far a teacher may stand from the learner, in metres (<see cref="TeachingSettings.Range"/>, in world units of a tenth of a metre).
+    /// </summary>
+    [Setting("Teacher range (m)", Hint = "How near a teacher must stand to the learner.", Min = 5, Max = 50, Step = 1, VisibleWhen = nameof(Teaching))]
+    public int TeacherRange { get; set; } = 15;
+
+    /// <summary>
+    /// How far ahead a teacher must be, and how close to the teacher lessons stop (<see cref="TeachingSettings.MinGap"/> and
+    /// <see cref="TeachingSettings.StopsBelow"/>).
+    /// </summary>
+    [Setting("Levels ahead", Hint = "A teacher must be this many levels ahead, and lessons stop when the learner is this close.", Min = 5, Max = 30,
+        Step = 1, VisibleWhen = nameof(Teaching))]
+    public int LevelsAhead { get; set; } = 10;
+
+    /// <summary>
+    /// The rules' settings from these.
+    /// </summary>
+    public TeachingSettings Rules() => new()
+    {
+        Enabled = Teaching,
+        MinMultiplier = LowestBoost,
+        MaxMultiplier = Math.Max(LowestBoost, TopBoost),
+        Range = TeacherRange * 10f,
+        MinGap = LevelsAhead,
+        StopsBelow = LevelsAhead,
+    };
+
+    /// <summary>
     /// A notice when a lesson starts and when the learner has learned all the teacher can give.
     /// </summary>
     [Setting("Lesson notices", Hint = "A message when a lesson starts and when someone has learned all their teacher can give.", VisibleWhen = nameof(Teaching))]
