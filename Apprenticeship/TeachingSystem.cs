@@ -9,9 +9,10 @@ namespace Apprenticeship;
 /// <summary>
 /// Squad teaching (docs/apprenticeship.md "Squad teaching"): once a second the serial step works out, for each of the player's people, who
 /// could teach them (<see cref="Availability"/>, distance, levels); the experience filter then asks <see cref="TeachingRules.Find"/> for each
-/// gain from that snapshot only, and multiplies the gain. Lessons start and end with a notice.
+/// gain from that snapshot only, and multiplies the gain. Lessons start and end with a notice. With The Wasteland Remembers 8+ loaded, each
+/// snapshot also reports the time each pair taught, and each graduation (<see cref="TwrLink"/>).
 /// </summary>
-public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<string> notice) : IExperienceFilter
+public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<string> notice, TwrLink? twr = null) : IExperienceFilter
 {
     /// <summary>
     /// Ticks between snapshots: a second at normal speed.
@@ -37,7 +38,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     /// </summary>
     readonly HashSet<PairKey> _announced = [], _taught = [], _graduated = [];
 
-    long _next = long.MinValue;
+    long _next = long.MinValue, _last = long.MinValue;
 
     /// <summary>
     /// The rules' settings from the player's.
@@ -66,6 +67,9 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     {
         if (world.Tick < _next) return;
         _next = world.Tick + Refresh;
+        // Game seconds since the last snapshot: a pair with a boosted gain in that time counts as teaching for all of it.
+        var seconds = Math.Min((_last == long.MinValue ? Refresh : world.Tick - _last) * (double)world.TickSeconds, TwrLink.MaxTeachingSeconds);
+        _last = world.Tick;
 
         HashSet<PairKey> hits;
         lock (_lock) (hits, _hits) = (_hits, []);
@@ -75,6 +79,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         {
             if (_graduated.Contains(pair)) continue;
             _taught.Add(pair);
+            twr?.Teaching(Lasting(world, pair.Teacher), Lasting(world, pair.Learner), Skills.Teachable(pair.Skill)!, seconds);
             if (_announced.Add(pair) && Level(world, pair.Teacher, pair.Skill) is { } t)
                 notice($"{Name(world, pair.Teacher)} is teaching {Name(world, pair.Learner)} {Skills.Trade(pair.Skill)}, up to level {TeachingRules.StopLevel(t, rules):0}.");
         }
@@ -91,6 +96,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
             _taught.Remove(pair);
             _graduated.Add(pair);
             notice($"{Name(world, pair.Learner)} has learned all the {Skills.Trade(pair.Skill)} {Name(world, pair.Teacher)} can teach.");
+            twr?.Graduated(Lasting(world, pair.Teacher), Lasting(world, pair.Learner), Skills.Teachable(pair.Skill)!);
         }
 
         _learners = settings.Teaching ? Snapshot(world, rules.Range) : [];
@@ -138,4 +144,6 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot)?.Stats is { } stats ? stats[skill] : null;
 
     static string Name(World world, CharacterId who) => world.Characters.NameOf(who);
+
+    static ulong Lasting(World world, CharacterId who) => world.LastingIds.GetOrGive(who).Value;
 }

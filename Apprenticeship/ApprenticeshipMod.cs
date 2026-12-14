@@ -39,7 +39,7 @@ public sealed class ApprenticeshipMod : IMod
         {
             context.Log(text);
             if (settings.Notices) notices.Enqueue(text);
-        }), SystemAnchor.End);
+        }, TwrLink.Live()), SystemAnchor.End);
         context.AddSystem(SystemName, _ => new GainLogSystem(settings, context.Log), SystemAnchor.End);
         context.AddFrame(frame =>
         {

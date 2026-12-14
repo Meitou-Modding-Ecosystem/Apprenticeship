@@ -290,9 +290,9 @@ How vanilla does what the masters need, read with the engine's loader from the f
 The masters API (docs/apprenticeship.md, "Masters API") is for others to read. The other way, Apprenticeship looks for other mods by
 reflection at run time, does nothing when they are missing, and needs none of them.
 - **The Wasteland Remembers** (Meitou-Modding-Ecosystem/TheWastelandRemembers; approved by the owner 2026-12-14): `TwrLink` calls its
-  `WastelandApi` by reflection: `Report` when a master settles or dies (the towns talk about it; lines in `MasterNews`), `Note` for a
-  lesson in the squad's History, and `LeaveAloneId` for each master so TWR never makes one a rival or renames them. Built and unit-tested;
-  called once the masters are in the world. TWR reads the masters API back for its own gossip (a change in TWR, the owner's to approve).
+  `WastelandApi` by reflection (docs/apprenticeship.md, "The Wasteland Remembers"): squad teaching time and graduations (TWR 8: its
+  teaching titles), master lessons, settling and deaths, and `LeaveAloneId` for each master. TWR reads the masters API back for its
+  rumours and Atlas pages.
 - **To look at next** (by their org descriptions, not read yet): PZAComposer (story moments: a master's parting remark could be one),
   Dustlife (a town that falls: what happens to a master settled in it, the same as Fiefdom's "town destroyed" case), KenshiRaces (Rennet's
   remark to a Skeleton must find Skeletons by race flag, not by vanilla race ids), WayOfTheFist (martial arts: keep E off its ground).

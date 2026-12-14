@@ -86,6 +86,49 @@ public class TeachingWorldTests
         Assert.Equal(2, t.Notices.Count);
     }
 
+    [Fact]
+    public void With_TWR_8_each_snapshot_reports_the_time_taught_and_graduation_once()
+    {
+        WorldTwr.Calls.Clear();
+        var t = new Town(twr: new TwrLink(() => typeof(WorldTwr)));
+        var cook = t.Put("Kite", 30, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Settle();
+        Assert.Empty(WorldTwr.Calls);                         // no work yet, no teaching
+
+        t.Work(cook);
+        t.Settle();
+        var teaching = Assert.Single(WorldTwr.Calls);
+        Assert.Matches(@"^teaching (\d+) (\d+) Cooking ([\d.]+) apprenticeship\.mod$", teaching);
+        var parts = teaching.Split(' ');
+        Assert.NotEqual("0", parts[1]);
+        Assert.NotEqual(parts[1], parts[2]);                  // teacher and learner: two lasting ids
+        Assert.InRange(double.Parse(parts[4], System.Globalization.CultureInfo.InvariantCulture), 0.5, 2);
+
+        cook[StatsEnumerated.Cooking] = 40;
+        t.Settle();
+        t.Settle();
+        Assert.Equal($"graduated {parts[1]} {parts[2]} Cooking apprenticeship.mod", WorldTwr.Calls[^1]);
+        Assert.Single(WorldTwr.Calls, c => c.StartsWith("graduated", StringComparison.Ordinal));
+    }
+
+    /// <summary>A TWR 8 stand-in for this class alone (tests in other classes run at the same time).</summary>
+    public static class WorldTwr
+    {
+        public const int Version = 8;
+        public static readonly List<string> Calls = [];
+        public static bool Teaching(ulong teacher, ulong learner, string skill, double seconds, string source)
+        {
+            Calls.Add(FormattableString.Invariant($"teaching {teacher} {learner} {skill} {seconds} {source}"));
+            return true;
+        }
+        public static bool Graduated(ulong teacher, ulong learner, string skill, string source)
+        {
+            Calls.Add($"graduated {teacher} {learner} {skill} {source}");
+            return true;
+        }
+    }
+
     static float Alone40()
     {
         var stats = Stats(40);
@@ -108,8 +151,8 @@ public class TeachingWorldTests
         readonly World _world = new(new WorldSettings(), new OpenGroundWalkability((_, _) => 0));
         public List<string> Notices { get; } = [];
 
-        public Town(ApprenticeshipSettings? settings = null) =>
-            _world.AddSystem(new TeachingSystem(settings ?? new ApprenticeshipSettings(), Notices.Add));
+        public Town(ApprenticeshipSettings? settings = null, TwrLink? twr = null) =>
+            _world.AddSystem(new TeachingSystem(settings ?? new ApprenticeshipSettings(), Notices.Add, twr));
 
         public CharacterStats Put(string name, float cooking, Vector3 at, bool operating = false, bool player = true)
         {
