@@ -161,14 +161,14 @@ combat master. Names are working names. B keeps the Ashlands (Catun was the fall
 
 - **A. The Deadlands, Black Desert City. Robotics, Engineer, Science.** A Skeleton town in the middle of the Deadlands: constant acid
   rain and acidic ground, Iron Spiders about, "not a place for humans" (kenshi.wiki *Deadlands*, *Black Desert City*). Run by Skeletons
-  who talk; it has a robotics shop, and the Scraphouse next door sells AI cores and engineering research. Master: a Skeleton who kept
-  the Second Empire's machines running, now repairing the town's own (working name **Tollan**). Getting there needs acid protection, or
-  Hivers and Skeletons. *Settles at* World's End (Arm of Okran), home of the Machinists' University (kenshi.wiki
+  who talk; it has a robotics shop, and the Scraphouse next door sells AI cores and engineering research. Master: a Skeleton who served the
+  Second Empire (which Skeletons formed, kenshi.wiki *Second Empire*) and now repairs the city's Skeletons (working name **Tollan**).
+  Getting there needs acid protection, or Skeletons, who are immune to all weather (kenshi.wiki *Skeleton*). *Settles at* World's End (Arm of Okran), home of the Machinists' University (kenshi.wiki
   *World's End*).
 - **B. The Ashlands, near Cat-Lon's Exile. Weapon Smith, Armour Smith, Crossbow Smith.** "Officially un-survivable" (Tech Hunter notes):
   Skeleton Legion patrols, Iron Spiders, Cleanser units, poison gas clouds; the Second Empire's old domain and a source of Meitou-grade
-  blades (kenshi.wiki *Ashlands*, *Cat-Lon's Exile*). Master: a lone Skeleton smith working a ruin's forge, the last who knows the
-  Empire's methods (working name **Old Ashwright**). Needs a small new place of our own (a hermit's forge), since the Ashlands' factions
+  blades (kenshi.wiki *Ashlands*, *Cat-Lon's Exile*). Master: a lone Skeleton smith working a ruin's forge (working name
+  **Old Ashwright**). Needs a small new place of our own (a hermit's forge), since the Ashlands' factions
   are hostile. *Alternative if that's too far:* Catun in the Bonefields, whose Catun Scrapmasters call themselves the world's most
   sophisticated smiths (kenshi.wiki *Catun*); but it is a United Cities major town, so less remote. *Settles
   at* Catun, among the Scrapmasters, to see whether their boast holds.
@@ -180,10 +180,10 @@ combat master. Names are working names. B keeps the Ashlands (Catun was the fall
   getting off the island at last.
 - **D. The Hidden Forest, Flotsam Village. Farming, Labouring, Cooking.** Beyond the Holy Nation's lands, among Cannibal camps and river
   raptors; the Flotsam Ninjas' hidden base, home to refugees and deserters (kenshi.wiki *Hidden Forest*, *Flotsam Village*). Master: a
-  Holy Nation deserter who built the village's farms and storm houses with her own hands (working name **Rennet**). The townsfolk still
+  Holy Nation deserter who built the village's storm houses with her own hands (working name **Rennet**). The townsfolk still
   worship Okran and react to Skeletons, which fits a master who won't teach one (a refusal line). Less deadly than A to C; Cooking
   overlaps C, so with C chosen D teaches Farming and Labouring only.
-  *Stays* in Flotsam Village, moving from the fields to a house of her own (it is already home).
+  *Stays* in Flotsam Village, moving to a storm house of her own (it is already home).
 - **E. The Spider Plains, Last Stand. Heavy Weapons, Blunt, Melee Defence.** A Shek fortress on plains "filled mostly with nothing but
   Skin Spiders", with Berserkers, Band of Bones and Kral's Chosen about; it is "a place where older Shek go to prepare themselves for an
   honorable death against the Bugmaster" in neighbouring Arach, and the bar has its own lines about it (kenshi.wiki *Spider Plains*,
@@ -193,7 +193,8 @@ combat master. Names are working names. B keeps the Ashlands (Catun was the fall
   ("skilled martial artists") and landbat swarms roam (kenshi.wiki *Stobe's Gamble*): a Martial Arts and Dodge master.
 
 ## Part 2: the masters' dialogue (draft for the owner's review, 2026-12-14)
-Lines only: no records yet (they need the number block, open question 3). Lore checked on kenshi.wiki 2026-12-14 (*Black Desert City*,
+Lines only: no records yet (they need the number block, open question 3). Lore checked on kenshi.wiki 2026-12-14, and every line rechecked under the lore rule the same day (*Second Empire*, *Scraphouse*,
+*Fog Islands*, *Storm House*, *Blunt*, *Heavy Weapons*, *Weather Effects*, *Black Desert City*,
 *Deadlands*, *Ashlands*, *Catun*, *Mongrel*, *Black Scratch*, *Flotsam Village*, *Last Stand*, *Admag*, *World's End*, *Skeleton*).
 Left out on purpose: Kral (no wiki page to check), "flatskin" (one guard line only, not general Shek talk). The student is addressed by
 nothing, or as traveller. Prices are fixed, so the lines carry them.
@@ -212,45 +213,45 @@ master's lines, by when they are said:
 | Settled | the greeting where they settled; they still teach there |
 
 **A. Tollan (Skeleton, Black Desert City).** Flat and literal.
-- Greeting: I keep this city's machines running. I have done it for a very long time. I also teach, for cats.
+- Greeting: I mend what breaks in this city. Skeletons, mostly. I have done it for a very long time. I also teach, for cats.
 - Offer: Robotics, engineering or science. 25,000 cats. I do not haggle. I have never seen the point.
 - Offer, second: Again? 35,000 this time. You are a larger drain on my attention now.
 - Taught enough: I have taught you twice. A third time would be repetition, and I dislike repetition.
-- Already taught: I taught you that. I remember. I remember everything; it is a fault in my design.
-- Too green: You do not know enough to learn from me. Go and break some cheaper machines first.
+- Already taught: I taught you that. I remember. I remember everything; it is not always a blessing.
+- Too green: You do not know enough to learn from me. Go and mend some cheaper things first.
 - Nothing left: You know what I know. There is nothing left in here to give you.
 - Can't pay: You are short. I counted. Come back when you are not.
 - Start: Sit there. Do not touch anything that hums. Four hours.
 - Done: That will do. You are less wrong than you were.
-- Last: That is the last of it. The rain has had three of my joints this year. I am going to World's End, where the Machinists keep their University.
-- Settled (World's End): Nothing here rusts while I watch it. I still teach, if you still pay.
+- Last: That is the last of it. I am going to World's End, where the Machinists keep their University. I would like to see what they have learned.
+- Settled (World's End): The Machinists ask good questions. I still teach, if you still pay.
 
 **B. Old Ashwright (Skeleton, a hermit's forge by Cat-Lon's Exile).** Few words, all of them about metal.
-- Greeting: Nobody comes here on purpose. I make blades the way the Empire made them. I can show you some of it, if you pay.
-- Offer: Weapons, armour or bows. 25,000 cats. The forge does not run on goodwill.
+- Greeting: Nobody comes here on purpose. I make blades. I can show you some of how, if you pay.
+- Offer: Weapons, armour or crossbows. 25,000 cats. The forge does not run on goodwill.
 - Offer, second: 35,000. The second lesson is the one that sticks, so it costs more.
 - Taught enough: Two lessons is all you get from me. The rest you learn at the anvil, by getting it wrong.
-- Already taught: We did that one. Hit things more and it will come.
+- Already taught: We did that one. Make more of them and it will come.
 - Too green: You would waste the lesson. Make a hundred bad blades first.
 - Nothing left: Your hands know what mine know. Nothing more to show.
-- Can't pay: Not enough. Iron is cheap out here. My time is not.
-- Start: Watch the colour of the steel. Not me. The steel.
+- Can't pay: Not enough. My time is not cheap.
+- Start: Watch the work. Not me. The work.
 - Done: Better. Not good. Better.
-- Last: That is all of it. The Legion comes closer every year and the gas comes thicker. I am going to Catun. They say their Scrapmasters are the finest smiths alive. I will see.
+- Last: That is all of it. The Legion patrols too close to this forge. I am going to Catun. They say their Scrapmasters are the finest smiths alive. I will see.
 - Settled (Catun): The Scrapmasters are competent. I told them so. They did not take it well.
 
 **C. Doc Murrow (outlaw surgeon, Mongrel).** Gallows humour, tired.
 - Greeting: Made it through the fog in one piece? Shame, I could use the practice. I'm the doctor. I teach as well, for a price.
-- Offer: Stitching or cooking. Same knives, mostly. 25,000 cats.
-- Offer, second: 35,000 this time. Thread doesn't grow on trees. Nothing grows on this island.
+- Offer: Patching people up, or cooking. 25,000 cats.
+- Offer, second: 35,000 this time. The second one's worth more, and so am I.
 - Taught enough: Twice is plenty. I'm a surgeon, not a school.
 - Already taught: Taught you that already. If it didn't stick, that's on you.
-- Too green: You'd faint. Come back when you've sewn up a few friends.
+- Too green: You'd faint. Come back when you've patched up a few friends.
 - Nothing left: Nothing I know that you don't. Go on, out of my light.
 - Can't pay: Can't do it for that. Food's dear here and I've got mouths to feed.
-- Start: Wash your hands. Then wash them again. Then watch.
+- Start: Stop the bleeding first. Everything else can wait. Watch.
 - Done: Right. You'll lose fewer of them now.
-- Last: That's your lot. Years of Fogmen at the gate and stitching up whoever's left. I'm off to Black Scratch while I've still got the legs for it.
+- Last: That's your lot. Years of Fogmen at the gate and patching up whoever's left. I'm off to Black Scratch while I've still got the legs for it.
 - Settled (Black Scratch): Off the island at last. Turns out I don't miss a thing about it.
 
 **D. Rennet (Holy Nation deserter, Flotsam Village).** Practical, quiet, a little sharp.
@@ -258,19 +259,19 @@ master's lines, by when they are said:
 - Offer: Farming or labouring. 25,000 cats. The village needs it more than I do.
 - Offer, second: 35,000 now. Roofs don't mend themselves.
 - Taught enough: You've had two lessons. The rest is just work, and you can do that without me.
-- Already taught: I showed you that. Go and dig something.
+- Already taught: I showed you that. Go and work at it.
 - Too green: You've not done enough of it yet. Come back with blisters.
 - Nothing left: You know it as well as I do now. Better, maybe.
-- Can't pay: That's not enough. The village gives things away. I don't.
+- Can't pay: That's not enough. I've a village to keep.
 - To a Skeleton student (a remark, then the offer as usual): Folk here still worship Okran. Keep your head down and they'll pretend not to see you.
-- Start: Grab that hoe. Not like that. Here, watch.
+- Start: Watch how I pick. Not like that. Like this.
 - Done: There. You won't starve, at least.
-- Last: That's the last I'll teach you. I'm done with the fields. There's a house going spare by the wall; I reckon I've earned it.
+- Last: That's the last I'll teach you. I'm done with the fields. There's a storm house going spare; I reckon I've earned it.
 - Settled (her house): Still here. Just off my feet for once.
 
 **E. Gorran (old Shek, Last Stand).** Proud, blunt, dry about dying.
 - Greeting: I came here to die against the Bugmaster. That was a long time ago. While I wait, I teach the ones worth teaching.
-- Offer: Heavy weapons, the club, or how to stay standing. 25,000 cats. Honour is free. My time is not.
+- Offer: Heavy weapons, the club, or how to block a blow. 25,000 cats. Honour is free. My time is not.
 - Offer, second: 35,000. You came back, so the first lesson hurt enough.
 - Taught enough: Twice I have taught you. A third lesson would make you lazy.
 - Already taught: You have had that lesson. Earn the rest with your own blood.
