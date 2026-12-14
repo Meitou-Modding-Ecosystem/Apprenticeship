@@ -71,7 +71,7 @@ A `needs-release` label means the merged change only reaches players after promo
 ## This repo
 
 - The mod: `Apprenticeship/` (id `apprenticeship.mod`, slug `apprenticeship`), tests in `Apprenticeship.Tests/`, solution `Apprenticeship.slnx`.
-  No frameworks locked. "Apprenticeship" is a working title: the name is the owner's open question.
+  No frameworks locked.
 - `Apprenticeship/TeachingRules.cs` holds the rules free of the engine (unit-tested); the engine side gathers facts and asks them.
 - Docs: [docs/apprenticeship.md](docs/apprenticeship.md) (what is built, settings, code), [docs/design.md](docs/design.md) (the design; its
   "NEEDS THE USER'S ANSWER" questions are the owner's to answer, never decide them).
