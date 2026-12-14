@@ -179,7 +179,7 @@ Left out on purpose: Kral (no wiki page to check), "flatskin" (one guard line on
 nothing, or as traveller. Prices are fixed, so the lines carry them.
 
 Every master has the same shape. The student's lines: **"What do you do out here?"** (when the greeting hasn't said it), **"I'd learn
-from you."**, then one line per skill, e.g. **"Teach me robotics. [25,000 cats]"** (35,000 for the second), and **"Not today."** The
+from you."**, then one line per skill, e.g. **"Teach me robotics."** (the game shows the price on the button: 25,000, 35,000 for the second), and **"Not today."** The
 master's lines, by when they are said:
 
 | When | Says |
@@ -275,8 +275,13 @@ How vanilla does what the masters need, read with the engine's loader from the f
   `armour smith`, `bow smith`, `engineer`, `science`, `medic`, `cooking`, `farming`, `labouring`, `heavy weapons`, `blunt`, `defence`, ...).
   This is where the masters' own level goes (open question 4).
 - **Dialogue**: a DialoguePackage lists `dialogs` (and `inheritsFrom`); a Dialogue has `conditions` (DialogAction records), `lines`
-  (DialogueLine records, the speaker's and the player's choices) and chances. Our price checks and lessons need our own conditions and
-  effects: the number block (open question 3).
+  (DialogueLine records, the speaker's and the player's choices) and chances.
+- **Paying is vanilla's**: a line gated by `DC_PLAYERMONEY` with a `DA_TAKE_MONEY` effect, as surgeons do; the game adds the price to the
+  choice button itself (" [c.25,000]", engine `DialogueSystem`), so the student's lines carry no price text.
+- **Ours, from the number block** (engine docs/modding.md "Dialogue codes"; a condition only reads, an effect runs in a serial step): one
+  condition, the student's `MasterRules.Check` answer for a master and skill (the DIALOG_ACTION's `tag` names them), compared as a number,
+  so each refusal line tests its own reason; effects for the lesson (raise the skill, remember it per student) and for settling after the
+  last. Planned: condition 5400, effects 5400 and 5401, once the block is claimed.
 - **Made in the data phase** (`IModDataPhase.EditData`, engine docs/modding.md "Data phase"): add the records, then add the masters'
   squads to the towns' `residents` (`Edit`). B's hermit forge in the Ashlands needs a new place of its own (a town record), the one
   master not in an existing town.
