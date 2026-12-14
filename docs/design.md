@@ -24,7 +24,22 @@ mod. Drafted 2026-12-14 in the TWR repo, moved here with the rules (`Apprentices
    (not confirmed to exist).
 3. **Which town for each trade's master** (lore checked on kenshi.wiki before proposing).
 4. **The mod's name** ("Apprenticeship" is a working title).
-5. **The numbers** (boost x1.5 to x2, stops 10 below, 15 m range; master prices and levels): fine to start, or change?
+5. **The numbers** (boost x1.5 to x2, stops 10 below, 15 m range): fine to start, or change?
+6. ~~Part 2 overlaps Mentors Port: drop the masters, make them different, or Part 1 only?~~ **Answered 2026-12-14: (b)**, a few
+   named masters for the top levels, above Mentors Port, in remote places. Part 2 below is rewritten to the owner's shape.
+7. ~~Part 2's open questions~~ **Answered 2026-12-14** (below, "Part 2: answers").
+8. ~~Which masters~~ **Answered 2026-12-14:** all five, A to E as drafted; E at Last Stand in the Spider Plains (not the Stobe's
+   Gamble alternative).
+9. ~~"Settle down" after the last lesson~~ **Answered 2026-12-14:** the master settles in the student's base if possible (Fiefdom),
+   otherwise somewhere that makes sense for them. Below, "Part 2: settling down".
+10. ~~A settled master joins the player's faction?~~ **Answered 2026-12-14: no** (an instant level-100 character on your side is
+   overpowered). So no `FiefdomApi.Lend`. Open instead (question 12): a master as a **neighbour** in a Fiefdom town, keeping their own
+   faction?
+11. ~~Where each master settles~~ **Answered 2026-12-14:** the places in the drafts, as proposed.
+12. **A master as a neighbour in your Fiefdom town** (below, "Part 2: settling down"): wanted, or only their own places?
+
+The owner's Part 2 shape settles 1 (new named characters) and 3 (remote places, not towns' trades); 2 (how a student pays) is still
+open.
 
 ## What Meitou already gives us (read from the 0.27.0 DLLs, 2026-12-14)
 - `Meitou.Simulation.Bodies.IExperienceFilter : ITickSystem` (Meitou **0.22.2**+): `float Gain(World, in ExperienceGain)`, or
@@ -65,36 +80,100 @@ mod. Drafted 2026-12-14 in the TWR repo, moved here with the rules (`Apprentices
 **Dropped** (the user, 2026-12-14): written lessons for now; the teacher's Science scaling the boost (most squads have only one to
 three researchers, so it would rarely matter).
 
-## Part 2: masters out in the world (the user's idea, 2026-12-14; inspired by Kingdom Come: Deliverance II's trainers)
-Named characters around the world, each known as the best at one trade. People talk about them; you seek them out and pay cats for
-a lesson. An instant boost, not training over time.
+## Other mods doing this (Workshop searched 2026-12-14)
+- **Part 1 (squadmates teaching each other): nothing found.**
+- **Part 2 overlaps "[Meitou Client] Mentors Port"** (Workshop 3844431079, dxseba, GPL-3.0; a port of KENSHI: MENTORS, 3834394158). From
+  its Workshop page (read 2026-12-14; no source is published, so its rules are from the description): talk to a non-hostile NPC whose
+  trade fits and pick "Can you teach me something?" (or Ctrl+Shift+T); a window offers +1 or +5 levels in skills the NPC knows at 20 or
+  more, for cats; training stops 5 below the teacher and **at 60**; prices rise with the level and the teacher's skill, attributes 1.5x.
+  The page also showed "removed from the community" and "incompatible with Kenshi" to a logged-out reader: check before relying on it.
+- Our masters are what Mentors isn't: few, far away, named, a big flat step (+10), up to 100. Their minimum (40) overlaps Mentors'
+  20 to 60 on purpose (the owner: slow skills like bow smithing take forever to reach 60).
+
+## Part 2: masters out in the world (the owner's shape, 2026-12-14)
+A handful of masters in the whole world (four for the trades, one for combat), each living somewhere genuinely hard to reach (remote,
+dangerous, worth the trip), not in ordinary towns. Each offers 2 or 3 skills; the student picks one. A lesson raises it by **10 levels
+in one go**.
 
 **Rule** (`MasterRules`, defaults in `MasterSettings`):
-- Price: 500 x (1 + level/10)^2 cats, rounded to tens: about 500 at level 0, 2,000 at 10, 8,000 at 30, 18,000 at 50.
-- A lesson gives 5 levels to a beginner, falling to 1 by level 80, and never past 5 below the master.
-- Refusals, each with its own line: not their trade; too green (each master has a minimum, e.g. 15: "come back when you can hold a
-  hammer"); nothing left to teach; too soon (7 game days per skill); can't pay.
-- The lesson takes 4 game hours; the student stays with the master. Act at once while they're loaded, announce after.
+- A lesson: +10 in the chosen skill, less if the top is nearer (`Levels`): never past 100 or the master's own level. It takes 4 game
+  hours; the student stays with the master.
+- Up to **2 lessons per student per master**, each in a different skill. The second is the last: the master makes a parting remark
+  (`Last`), then "settles down" (question 9).
+- Price in cats (`Price`): **25,000** for a student's first lesson from a master, **35,000** for the second.
+- Refusals, in this order, each with its own line: not their skill; taught enough (2 already); already taught that skill; too green
+  (under **40**); nothing left to teach (at the top); can't pay.
+- The old curve (5 levels falling to 1) and the 7-day wait are dropped.
+- **Applying it:** a flat +10 can't go through `CharacterStats.Gain` (the game's curve shrinks a gain as the level rises), so the lesson
+  sets the level (`stats[skill] += levels`). Other mods' experience filters don't see it; say so in the docs when built.
 
-**Who the masters are** (to decide)
-- One per trade to start (about ten), placed in towns that fit the trade (lore checked on kenshi.wiki before writing any).
-- Either new named characters (our own records, ids pinned like TWR's) or existing vanilla shopkeepers promoted to masters (no new
-  characters, but vanilla traders have no names worth gossiping about). Recommend new characters standing in existing shops/bars.
-- Silent vanilla factions stay silent: no masters among them.
-- A master can die. Then their trade has no master until another turns up (a later idea: a squadmate who graduates past every
-  master could become one).
+**Still standing from the first draft:** named characters people gossip about; refusals with reasons; the lesson takes time; paid in
+cats; a read-only API (name, skills, place, alive) that TWR's bar talk and Atlas read when both are loaded, the mod working alone without
+it; silent vanilla factions stay silent (no master among them); a master can die, and their skills then have no master. Without TWR the
+master's greeting says what they are.
 
-**How you pay** (to decide; check what Meitou allows)
-- A dialogue line with the master ("I'd learn from you"), with the price and the refusal reasons as lines. Needs dialogue records
-  and a dialogue code (task/dialogue numbers: claim a block of 100 for the mod per GutenStructure's numbers doc).
-- Or a button on the character's panel if Meitou has character actions like `AddBuildingActions`.
+**How a student pays:** dialogue (vanilla's way: a line "I'd learn from you", then one line per skill with the price, and the refusals
+as replies) needs dialogue records and a dialogue code, so a block of 100 numbers. Still open (question 2 above).
 
-**Gossip**
-- The mod publishes the masters (name, trade, town, alive) through a small read-only API, as other mods do.
-- TWR reads it when loaded: bar talk and the Atlas mention them ("They say the best armour smith this side of the Hub works out of
-  Stack. Mara, they call her. Costs a fortune."). That part lives in TWR, not here, so the mod stays standalone.
-- Without TWR: the masters' own greeting says what they are, and an optional notice the first time the squad enters a town with a
-  master.
+## Part 2: answers (the owner, 2026-12-14)
+1. **Repeat lessons:** yes, once per skill, at most 2 per master; the second dearer than the first. After the last, the master makes a
+   remark and then settles down (below).
+2. **Minimum level: 40** (overlaps Mentors on purpose: slow skills take forever to reach 60).
+3. **Top limit:** never past 100, nor past the master's own level.
+4. **Price:** 25,000 cats the first time, 35,000 the second.
+5. **Combat skills:** yes; one more master, for fighting (E below).
+
+## Part 2: settling down (the owner, 2026-12-14)
+After a student's second lesson the master makes a parting remark (they have taught what they will, and they are tired of the wilds),
+then leaves the remote spot for good:
+- **Not into the player's faction** (the owner: an instant level-100 character on your side is overpowered). Fiefdom (teppuM/meitou-fiefdom,
+  read 2026-12-14: v0.9.0, commit df30422) can only take a squad into a town as residents through `FiefdomApi.Lend`, which takes
+  player-faction squads, so that way is out.
+- **Option, not decided (question 12): a neighbour in your Fiefdom town.** The master keeps their own faction and squad and moves into
+  a spare spot just inside or beside the town (`FiefdomApi.GetTowns`: centre and radius), not a resident: Fiefdom doesn't feed, pay or
+  command them, and they still teach for cats there. Soft link (found by reflection at run time, never a hard dependency). Needs
+  checking before building: that Fiefdom's guards and stewards leave a non-player squad living in the town alone.
+- **Otherwise** the master moves to a place that suits them (one per master in the drafts below, question 11), and stays
+  reachable there. Gossip follows them ("old Tollan finally left the Deadlands").
+- The move happens while the master is out of sight (on the next load of their place), not as a long walk across the map.
+- If a neighbour's town is turned off or destroyed, the master goes to their own place.
+
+## Part 2: the masters (lore from kenshi.wiki, read 2026-12-14; names and people are ours, places are vanilla)
+Chosen by the owner 2026-12-14: all five, with the places they settle. Together A to D cover every trade Part 1 teaches; E is the
+combat master. Names are working names. B keeps the Ashlands (Catun was the fallback, not chosen); E keeps Last Stand.
+
+- **A. The Deadlands, Black Desert City. Robotics, Engineering, Science.** A Skeleton town in the middle of the Deadlands: constant acid
+  rain and acidic ground, Iron Spiders about, "not a place for humans" (kenshi.wiki *Deadlands*, *Black Desert City*). Run by Skeletons
+  who talk; it has a robotics shop, and the Scraphouse next door sells AI cores and engineering research. Master: a Skeleton who kept
+  the Second Empire's machines running, now repairing the town's own (working name **Tollan**). Getting there needs acid protection, or
+  Hivers and Skeletons. *Settles at* World's End (Arm of Okran), home of the Machinists' University (kenshi.wiki
+  *World's End*).
+- **B. The Ashlands, near Cat-Lon's Exile. Weapon Smith, Armour Smith, Bow Smith.** "Officially un-survivable" (Tech Hunter notes):
+  Skeleton Legion patrols, Iron Spiders, Cleanser units, poison gas clouds; the Second Empire's old domain and a source of Meitou-grade
+  blades (kenshi.wiki *Ashlands*, *Cat-Lon's Exile*). Master: a lone Skeleton smith working a ruin's forge, the last who knows the
+  Empire's methods (working name **Old Ashwright**). Needs a small new place of our own (a hermit's forge), since the Ashlands' factions
+  are hostile. *Alternative if that's too far:* Catun in the Bonefields, whose Catun Scrapmasters call themselves the world's most
+  sophisticated smiths (kenshi.wiki *Catun*); but it is a United Cities major town, so less remote. *Settles
+  at* Catun, among the Scrapmasters, to see whether their boast holds.
+- **C. The Fog Islands, Mongrel. Field Medic, Cooking.** An outlaw town reached through hordes of Fogmen; "if you're lucky enough to
+  make it to Mongrel, you're stuck in Mongrel"; the gate guards fight Fogmen raids constantly and the town runs low on food (kenshi.wiki
+  *Mongrel*, *Fog Islands*). Master: an outlaw surgeon who has patched up the gate guards after every raid for years and feeds the
+  wounded on whatever the island gives (working name **Doc Murrow**). Mongrel's people talk (the Shinobi Guard has lines). *Settles
+  at* Black Scratch, the Tech Hunters' town with the Great Library and a medic recruit pool (kenshi.wiki *Black Scratch*):
+  getting off the island at last.
+- **D. The Hidden Forest, Flotsam Village. Farming, Labouring, Cooking.** Beyond the Holy Nation's lands, among Cannibal camps and river
+  raptors; the Flotsam Ninjas' hidden base, home to refugees and deserters (kenshi.wiki *Hidden Forest*, *Flotsam Village*). Master: a
+  Holy Nation deserter who built the village's farms and storm houses with her own hands (working name **Rennet**). The townsfolk still
+  worship Okran and react to Skeletons, which fits a master who won't teach one (a refusal line). Less deadly than A to C; Cooking
+  overlaps C, so with C chosen D teaches Farming and Labouring only.
+  *Stays* in Flotsam Village, moving from the fields to a house of her own (it is already home).
+- **E. The Spider Plains, Last Stand. Heavy Weapons, Blunt, Melee Defence.** A Shek fortress on plains "filled mostly with nothing but
+  Skin Spiders", with Berserkers, Band of Bones and Kral's Chosen about; it is "a place where older Shek go to prepare themselves for an
+  honorable death against the Bugmaster" in neighbouring Arach, and the bar has its own lines about it (kenshi.wiki *Spider Plains*,
+  *Last Stand*). Master: an old Shek who came to die against the Bugmaster decades ago, and teaches while waiting for a worthy day
+  (working name **Gorran**). The Shek Kingdom talks. *Settles
+  at* Admag, the Shek Kingdom's capital in the Stenn Desert (kenshi.wiki *Admag*): the old warrior goes home. *Alternative:* Stobe's Gamble in the far south, where the Karate Drifters
+  ("skilled martial artists") and landbat swarms roam (kenshi.wiki *Stobe's Gamble*): a Martial Arts and Dodge master.
 
 ## Phases
 1. **Spike**: a tiny filter that only logs gains for one play session (skills, sources, how often per second). Confirms work XP
@@ -104,7 +183,7 @@ a lesson. An instant boost, not training over time.
 3. **Notices, graduation, log lines.**
 4. **Settings** through Mod Settings: on/off, boost range, teacher range; **bonds**.
 5. **Release** (template CI, `meitou.json` floor 0.22.2 or whatever the template's pin needs).
-6. **Masters**: records, placement, payment, API; then TWR's gossip on our side.
+6. **Masters**: once the Part 2 questions are answered: records, placement, payment, API; then TWR's gossip on our side.
 
 ## Open questions
 - How to tell idle (above). How often Work gains arrive (the filter must be cheap).

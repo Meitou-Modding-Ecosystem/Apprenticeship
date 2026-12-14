@@ -46,7 +46,7 @@ Settings screen, Mods page, Apprenticeship:
 
 ## Code
 
-- `TeachingRules.cs`: the rules, free of the engine. `Skills`: engine skills and sources in the rules' terms, and the trades' names.
+- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Skills`: engine skills and sources in the rules' terms, and the trades' names.
 - `TeachingSystem`: the snapshot, the filter and the notices. `Availability`: idle, awake, in a fight.
 - `GainLogSystem`: the phase 1 filter and log. `GainTally`: gains counted from any thread, drained by the serial step.
 - Tests (`Apprenticeship.Tests`): the rules, the mappings, and teaching and the gain log in synthetic worlds with the real engine; no game install.

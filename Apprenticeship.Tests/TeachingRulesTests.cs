@@ -67,36 +67,3 @@ public class TeachingRulesTests
     public void Turned_off_means_no_lessons() =>
         Assert.Null(TeachingRules.Find("Cooking", GainSource.Work, 10, [Free(1, 80)], NoBond, S with { Enabled = false }));
 }
-
-public class MasterRulesTests
-{
-    static readonly MasterSettings S = new();
-    static readonly Master Smith = new("Old Mara", "Armour Smith", 85, "Stack", MinStudentLevel: 15);
-
-    [Theory]
-    [InlineData(0, 500)]
-    [InlineData(10, 2000)]
-    [InlineData(30, 8000)]
-    [InlineData(50, 18000)]
-    public void The_price_rises_with_the_student(float level, int cats) => Assert.Equal(cats, MasterRules.Price(level, S));
-
-    [Fact]
-    public void Lessons_give_fewer_levels_as_the_student_improves_and_stop_short_of_the_master()
-    {
-        Assert.Equal(5, MasterRules.Levels(0, Smith, S), 3);
-        Assert.Equal(3, MasterRules.Levels(40, Smith, S), 3);
-        Assert.Equal(1.1, MasterRules.Levels(78, Smith, S), 3);  // 5 falling to 1 by level 80
-        Assert.Equal(2, MasterRules.Levels(43, Smith with { Level = 50 }, S), 3);   // room is only 50 - 5 - 43
-        Assert.Equal(0, MasterRules.Levels(80, Smith, S), 3);
-    }
-
-    [Theory]
-    [InlineData("Weapon Smith", 30, null, 100000, LessonRefusal.NotTheirSkill)]
-    [InlineData("Armour Smith", 10, null, 100000, LessonRefusal.TooGreen)]
-    [InlineData("Armour Smith", 80, null, 100000, LessonRefusal.NothingLeftToTeach)]
-    [InlineData("Armour Smith", 30, 3f, 100000, LessonRefusal.TooSoon)]
-    [InlineData("Armour Smith", 30, null, 100, LessonRefusal.CannotPay)]
-    [InlineData("Armour Smith", 30, 8f, 100000, LessonRefusal.None)]
-    public void A_master_turns_students_away_for_a_reason(string skill, float level, float? days, int cats, LessonRefusal expected) =>
-        Assert.Equal(expected, MasterRules.Check(Smith, skill, level, days, cats, S));
-}
