@@ -204,7 +204,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         var died = new List<(ulong Id, string Name)>();
         for (int slot = 0; slot < chars.Previous.Length; slot++)
         {
-            if (!chars.Previous[slot].Alive || chars.Cold(slot) is not { IsPlayer: true } cold) continue;
+            if (!chars.Previous[slot].Alive || chars.Cold(slot) is not { } cold || !Availability.Squadmate(world, cold)) continue;
             ulong id = Lasting(world, chars.IdOf(slot));
             if (cold.Medical?.Dead == true)
             {
@@ -274,7 +274,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         for (int slot = 0; slot < chars.Previous.Length; slot++)
         {
             ref readonly var hot = ref chars.Previous[slot];
-            if (!hot.Alive || chars.Cold(slot) is not { IsPlayer: true, Stats: { } stats } cold) continue;
+            if (!hot.Alive || chars.Cold(slot) is not { Stats: { } stats } cold || !Availability.Squadmate(world, cold)) continue;
 
             var levels = new float[Skills.Taught.Length];
             for (int i = 0; i < levels.Length; i++) levels[i] = stats.Stored(Skills.Taught[i]);

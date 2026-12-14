@@ -3,6 +3,7 @@ using Meitou.Data.Gameplay;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Factions;
 
 namespace Apprenticeship.Tests;
 
@@ -458,6 +459,37 @@ public class TeachingWorldTests
         Assert.Single(t.Said);
     }
 
+    [Theory]
+    [InlineData("Kite")]
+    [InlineData("Hollin")]
+    public void Someone_in_an_independent_squad_neither_teaches_nor_learns(string townsfolk)
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Independent(townsfolk);
+        t.Settle();
+
+        Assert.Equal(Alone(), t.Work(cook), 4);
+        t.Settle();
+        Assert.Empty(t.Notices);
+    }
+
+    [Fact]
+    public void A_slave_the_squad_owns_neither_teaches_nor_learns_but_another_factions_slave_does()
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Enslave("Kite");
+        t.Settle();
+        Assert.Equal(Alone(), t.Work(cook), 4);
+
+        t.Enslave("Kite", owner: 7);                          // a Rebirth start: still one of the squad
+        t.Settle();
+        Assert.True(t.Work(cook) > Alone() * 1.4f);
+    }
+
     sealed class Town
     {
         readonly World _world = new(new WorldSettings(), new OpenGroundWalkability((_, _) => 0));
@@ -487,6 +519,26 @@ public class TeachingWorldTests
         }
 
         public double Hour => _world.GameHours % 24;
+
+        /// <summary>Puts the named character in a squad of their own that another mod runs (Fiefdom's townsfolk).</summary>
+        public void Independent(string name)
+        {
+            var squad = new Squad { Id = 900 + _ids.Count + _squads++, TemplateId = "townsfolk", Independent = true };
+            squad.Members.Add(_ids[name]);
+            _world.Squads.Add(squad);
+            Cold(name).SquadId = squad.Id;
+        }
+
+        int _squads;
+
+        /// <summary>Makes the named character a slave of <paramref name="owner"/> (their own faction, 0, as SlaverMod's port does).</summary>
+        public void Enslave(string name, int owner = 0) => (Cold(name).SlaveState, Cold(name).SlaveOwner) = (1, owner);
+
+        CharacterCold Cold(string name)
+        {
+            Assert.True(_world.Characters.TryResolveNext(_ids[name], out int slot));
+            return _world.Characters.Cold(slot)!;
+        }
 
         public void PassHours(double hours) => _world.GameHours += hours;
 

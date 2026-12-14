@@ -17,6 +17,8 @@ in [apprenticeship.md](apprenticeship.md).
 - Squad teaching's numbers (x1.5 to x1.75, stops 10 below the teacher, 15 m) are fine to start; tuned after a play test.
 - All five masters A to E, and the places they settle (below, "Part 2: the masters").
 - A settled master never joins the player's faction.
+- Fiefdom's townsfolk (player characters in squads Fiefdom runs) and slaves the player owns (SlaverMod's port) neither teach nor learn.
+  Built: `Availability.Squadmate`; independent squads and slaves of the character's own faction are left out, as TWR leaves them out.
 
 ## Open questions (the owner's to answer; don't decide them)
 1. **The mod's name:** answered, Apprenticeship (the owner, 2026-12-14).
