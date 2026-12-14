@@ -301,6 +301,24 @@ public class TeachingWorldTests
         Assert.Equal(3, again.Bonds.Days(t.Lasting("Kite"), t.Lasting("Hollin")), 6);
     }
 
+    [Fact]
+    public void A_taught_learner_has_a_work_bars_caption_and_no_one_else_does()
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Settle();
+        Assert.Null(t.Caption("Kite"));
+
+        t.Work(cook);
+        t.Settle();
+        Assert.Equal("taught by Hollin, x1.75", t.Caption("Kite"));
+        Assert.Null(t.Caption("Hollin"));
+
+        t.Settle();                                           // a second with no boosted gain
+        Assert.Null(t.Caption("Kite"));
+    }
+
     sealed class Town
     {
         readonly World _world = new(new WorldSettings(), new OpenGroundWalkability((_, _) => 0));
@@ -314,6 +332,8 @@ public class TeachingWorldTests
         public ulong Lasting(string name) => _world.LastingIds.GetOrGive(_ids[name]).Value;
 
         public double Bond(string a, string b) => System.Bonds.Days(Lasting(a), Lasting(b));
+
+        public string? Caption(string name) => System.Caption(_world, _ids[name]);
 
         public void PassHours(double hours) => _world.GameHours += hours;
 

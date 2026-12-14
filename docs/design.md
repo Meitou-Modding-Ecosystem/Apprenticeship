@@ -4,18 +4,11 @@ A standalone Meitou code mod: squadmates teach each other the trades, and named 
 mod. The rules live free of the engine in `Apprenticeship/TeachingRules.cs` and `MasterRules.cs`, with their tests. What is built is
 in [apprenticeship.md](apprenticeship.md).
 
-## Work Bars (read 2026-12-14: v0.1.1, commit 7f5aca7)
-- **No API for other mods.** Every type is public, but there is no registration hook, event or published state: `WorkBarsSystem` is
-  built inside its entry and keeps its bars private (`ShownBars`).
-- **Who is working comes from the engine, not Work Bars**: `CharacterCold.Operating` (did machine work this tick) and `OperateSite`
-  (the building's id), both public engine state. Apprenticeship reads them directly, so it needs no link to Work Bars at all for that.
-- **Its bar is the engine's single `CharacterCold.ModTaskBar` slot**, set for every worker each tick at `SystemAnchor.End`. A mark of ours on
-  that bar would be overwritten next tick, and our own bar would fight its bar. To show lessons there we'd need from Work Bars (any request to
-  Work Bars goes through the owner first):
-  1. a caption hook other mods can register, e.g. a static `WorkBarsApi.AddCaption(Func<World, CharacterId, string?>)` whose text it appends
-     to the bar (our "taught by Hollin, x1.7"); or
-  2. at least a public static "which characters have a Work Bars bar this tick" so we can leave them alone and show our own mark elsewhere.
-- Until then: lessons show as notices and log lines (phase 3), not on the bar.
+## Work Bars
+- **Who is working comes from the engine, not Work Bars**: `CharacterCold.Operating` and `OperateSite`, public engine state, read directly.
+- **Its bar is the engine's single `CharacterCold.ModTaskBar` slot**, so a mark of ours there would fight its bar. Its owner agreed to a
+  caption hook (Discord, 2026-12-14): `WorkBarsApi.AddCaption` (Work Bars 0.2.0, its PR #31), which Apprenticeship uses (docs/apprenticeship.md,
+  "Work Bars").
 
 ## Decisions (the owner, 2026-12-14)
 - Masters are new named characters living in remote, dangerous places (Part 2), not vanilla shopkeepers and not in ordinary towns.
@@ -331,7 +324,7 @@ reflection at run time, does nothing when they are missing, and needs none of th
     point at fist weapons when assembly `WayOfTheFist` is loaded. Flavour only; Gorran's skills are the owner's.
   - **Kenshi Races**: find Skeletons for Rennet's remark by Kenshi Races' race flags, not vanilla race ids (its
     docs/depending-on-kenshi-races.md).
-- Work Bars: still no API (above); nothing until the owner decides on a request.
+- Work Bars: the caption hook (above), built.
 
 ## Proposal for the owner: an engine change for mods' experience (not opened)
 One MeitouClient PR (into `fork`, org rules) fixes both Husbandry and House of Pancakes. **Not opened; the owner decides.** Read from

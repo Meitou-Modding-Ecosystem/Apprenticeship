@@ -14,8 +14,8 @@ namespace Apprenticeship;
 /// snapshot also reports the time each pair taught, and each graduation (<see cref="TwrLink"/>). Game time at lessons builds each pair's
 /// bond (<see cref="Bonds"/>), saved with the game.
 /// </summary>
-public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<string> notice, TwrLink? twr = null, KenZzzLink? kenzzz = null)
-    : IExperienceFilter, IModSaveData
+public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<string> notice, TwrLink? twr = null, KenZzzLink? kenzzz = null,
+    WorkBarsLink? workBars = null) : IExperienceFilter, IModSaveData
 {
     /// <summary>
     /// The most game hours one snapshot adds to a bond: a jump in the clock (a load, a long sleep skipped) is not a lesson.
@@ -41,7 +41,12 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     volatile Dictionary<CharacterId, Learner> _learners = [];
 
     readonly Lock _lock = new();
-    HashSet<PairKey> _hits = [];
+    Dictionary<PairKey, float> _hits = [];
+
+    /// <summary>
+    /// Each learner's lesson in the last snapshot: the teacher and the highest multiplier given. Replaced whole by the serial step.
+    /// </summary>
+    volatile Dictionary<CharacterId, (CharacterId Teacher, float Multiplier)> _lessons = [];
 
     /// <summary>
     /// Pairs whose lesson was announced this session; pairs taught and not yet graduated; pairs graduated this session.
@@ -72,7 +77,11 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         var lesson = TeachingRules.Find(Skills.Teachable(gain.Skill)!, Skills.Source(gain.Source), gain.Level, learner.BySkill[i], k => learner.BondDays[k], Rules);
         if (lesson is not { } l) return gain.Amount;
 
-        lock (_lock) _hits.Add((learner.Teachers[l.Teacher], gain.Character, gain.Skill));
+        lock (_lock)
+        {
+            var key = (learner.Teachers[l.Teacher], gain.Character, gain.Skill);
+            _hits[key] = Math.Max(_hits.GetValueOrDefault(key), l.Multiplier);
+        }
         return TeachingRules.Apply(gain.Amount, l);
     }
 
@@ -90,8 +99,11 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         var days = double.IsNaN(_lastHours) ? 0 : Math.Clamp(world.GameHours - _lastHours, 0, MaxBondHours) / 24;
         _lastHours = world.GameHours;
 
-        HashSet<PairKey> hits;
-        lock (_lock) (hits, _hits) = (_hits, []);
+        Dictionary<PairKey, float> all;
+        lock (_lock) (all, _hits) = (_hits, []);
+        var hits = all.Keys.ToHashSet();
+        _lessons = all.Where(h => !_graduated.Contains(h.Key)).GroupBy(h => h.Key.Learner)
+            .ToDictionary(g => g.Key, g => g.MaxBy(h => h.Value) is var best ? (best.Key.Teacher, best.Value) : default);
 
         var rules = Rules;
         foreach (var (teacher, learner) in hits.Where(p => !_graduated.Contains(p)).Select(p => (p.Teacher, p.Learner)).Distinct())
@@ -121,8 +133,17 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
             twr?.Graduated(Lasting(world, pair.Teacher), Lasting(world, pair.Learner), Skills.Teachable(pair.Skill)!);
         }
 
+        workBars?.Show(Caption);
         _learners = settings.Teaching ? Snapshot(world, rules.Range, _kenzzz, Bonds) : [];
     }
+
+    /// <summary>
+    /// The note on a learner's Work Bars bar while a gain of theirs was boosted in the last second: "taught by Hollin, x1.75"; null otherwise.
+    /// </summary>
+    public string? Caption(World world, CharacterId who) =>
+        settings.Teaching && _lessons.TryGetValue(who, out var l)
+            ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"taught by {Name(world, l.Teacher)}, x{l.Multiplier:0.##}")
+            : null;
 
     /// <summary>
     /// Saves the bonds (<see cref="Bonds.Write"/>).
