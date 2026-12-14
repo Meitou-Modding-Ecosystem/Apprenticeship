@@ -344,13 +344,45 @@ public class TeachingWorldTests
         Assert.Equal(Alone(25), t.Work(cook), 4);
     }
 
+    [Fact]
+    public void A_new_game_day_logs_the_hours_each_pair_spent_at_lessons()
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Settle();
+        t.PassHours(24 - t.Hour - 4);                         // 20:00 or so
+        t.Settle();
+
+        for (int i = 0; i < 3; i++)
+        {
+            t.Work(cook);
+            t.PassHours(0.5);
+            t.Settle();
+        }
+
+        Assert.Empty(t.Log);
+        t.PassHours(5);                                       // past midnight
+        t.Settle();
+
+        var line = Assert.Single(t.Log);
+        Assert.StartsWith("Lessons on day ", line);
+        Assert.EndsWith(": Hollin taught Kite cooking for 1.5 hours.", line);
+
+        t.PassHours(24);
+        t.Settle();
+        Assert.Single(t.Log);                                 // a day with no lessons writes nothing
+    }
+
     sealed class Town
     {
         readonly World _world = new(new WorldSettings(), new OpenGroundWalkability((_, _) => 0));
         public List<string> Notices { get; } = [];
 
         public Town(ApprenticeshipSettings? settings = null, TwrLink? twr = null, KenZzzLink? kenzzz = null) =>
-            _world.AddSystem(System = new TeachingSystem(settings ?? new ApprenticeshipSettings(), Notices.Add, twr, kenzzz));
+            _world.AddSystem(System = new TeachingSystem(settings ?? new ApprenticeshipSettings(), Notices.Add, twr, kenzzz, log: Log.Add));
+
+        public List<string> Log { get; } = [];
 
         public TeachingSystem System { get; }
 
@@ -359,6 +391,8 @@ public class TeachingWorldTests
         public double Bond(string a, string b) => System.Bonds.Days(Lasting(a), Lasting(b));
 
         public string? Caption(string name) => System.Caption(_world, _ids[name]);
+
+        public double Hour => _world.GameHours % 24;
 
         public void PassHours(double hours) => _world.GameHours += hours;
 
