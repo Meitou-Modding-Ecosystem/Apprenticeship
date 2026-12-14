@@ -32,7 +32,8 @@ public static class MasterNews
     {
         "Weapon Smith" => "weapon smithing",
         "Armour Smith" => "armour smithing",
-        "Bow Smith" => "bow smithing",
+        "Crossbow Smith" => "crossbow smithing",
+        "Engineer" => "engineering",
         "Field Medic" => "field medicine",
         "Melee Defence" => "melee defence",
         _ => skill.ToLowerInvariant(),

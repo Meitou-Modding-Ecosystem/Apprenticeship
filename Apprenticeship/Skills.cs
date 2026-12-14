@@ -30,7 +30,7 @@ public static class Skills
     {
         StatsEnumerated.SmithingWeapon => "weapon smithing",
         StatsEnumerated.SmithingArmour => "armour smithing",
-        StatsEnumerated.SmithingBow => "bow smithing",
+        StatsEnumerated.SmithingBow => "crossbow smithing",
         StatsEnumerated.Engineering => "engineering",
         StatsEnumerated.Science => "science",
         StatsEnumerated.Robotics => "robotics",
@@ -48,8 +48,8 @@ public static class Skills
     {
         StatsEnumerated.SmithingWeapon => "Weapon Smith",
         StatsEnumerated.SmithingArmour => "Armour Smith",
-        StatsEnumerated.SmithingBow => "Bow Smith",
-        StatsEnumerated.Engineering => "Engineering",
+        StatsEnumerated.SmithingBow => "Crossbow Smith",
+        StatsEnumerated.Engineering => "Engineer",
         StatsEnumerated.Science => "Science",
         StatsEnumerated.Robotics => "Robotics",
         StatsEnumerated.Cooking => "Cooking",

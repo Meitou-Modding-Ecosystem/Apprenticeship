@@ -6,7 +6,7 @@ What the mod does in this version. The plan and the open questions: [design.md](
 
 One of the player's people at work in a trade learns faster while another of them stands near and is far enough ahead in it.
 
-- **Trades:** weapon, armour and bow smithing, engineering, science, robotics, cooking, farming, labouring, field medicine. Fighting skills are
+- **Trades:** weapon, armour and crossbow smithing, engineering, science, robotics, cooking, farming, labouring, field medicine. Fighting skills are
   left to sparring and the arena.
 - **Gains taught:** only those from doing the work (engine sources `Work`, `Building`, `FirstAid`); any other gain passes untouched.
 - **Teacher:** any of the player's people (any squad) within 15 m (150 world units) who is idle, awake and not fighting, and at least 10
