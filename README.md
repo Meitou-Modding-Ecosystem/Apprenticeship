@@ -1,6 +1,6 @@
 # Apprenticeship
 
-A [MeitouClient](https://github.com/Meitou-Modding-Ecosystem/MeitouClient) code mod for Kenshi (working title): squadmates teach each other
+A [MeitouClient](https://github.com/Meitou-Modding-Ecosystem/MeitouClient) code mod for Kenshi: squadmates teach each other
 the trades, and named masters out in the world sell lessons. Needs no other mod. GPL-3.0-or-later.
 
 - What the mod does now and its settings: [docs/apprenticeship.md](docs/apprenticeship.md). The full design and its open questions:
