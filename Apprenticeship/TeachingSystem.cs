@@ -115,7 +115,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
             if (!hot.Alive || chars.Cold(slot) is not { IsPlayer: true, Stats: { } stats } cold) continue;
 
             var levels = new float[Skills.Taught.Length];
-            for (int i = 0; i < levels.Length; i++) levels[i] = stats[Skills.Taught[i]];
+            for (int i = 0; i < levels.Length; i++) levels[i] = stats.Stored(Skills.Taught[i]);
             people.Add((chars.IdOf(slot), hot.Position, Availability.Idle(cold, hot), Availability.Awake(world, slot, cold),
                 Availability.InCombat(cold), levels));
         }
@@ -140,8 +140,11 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         return learners;
     }
 
+    /// <summary>
+    /// The trained level, without status effects' modifiers (injuries, drugs, other mods' effects): <see cref="CharacterStats.Stored"/>.
+    /// </summary>
     static float? Level(World world, CharacterId who, StatsEnumerated skill) =>
-        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot)?.Stats is { } stats ? stats[skill] : null;
+        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot)?.Stats is { } stats ? stats.Stored(skill) : null;
 
     static string Name(World world, CharacterId who) => world.Characters.NameOf(who);
 

@@ -10,7 +10,7 @@ One of the player's people at work in a trade learns faster while another of the
   left to sparring and the arena.
 - **Gains taught:** only those from doing the work (engine sources `Work`, `Building`, `FirstAid`); any other gain passes untouched.
 - **Teacher:** any of the player's people (any squad) within 15 m (150 world units) who is idle, awake and not fighting, and at least 10
-  levels ahead. The most skilled teaches; ties go to the nearer, then the lower slot. **Idle** is provisional (`Availability`) until the gain
+  levels ahead. Levels are the trained ones (`CharacterStats.Stored`): injuries, drugs and other mods' effects don't move them. The most skilled teaches; ties go to the nearer, then the lower slot. **Idle** is provisional (`Availability`) until the gain
   log's play session: not working a machine, not in a bed or cage, not carried, and standing or wandering.
 - **Boost:** each gain is multiplied by x1.5 at a 10-level gap, rising to x2 at 40 or more. The gain's cap is left alone: it shapes the
   game's curve (amount x ((cap - level) / cap)^2), so lowering it would shrink the gain. Teaching stops 10 levels below the teacher; from

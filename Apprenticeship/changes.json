@@ -5,6 +5,7 @@
       "Squad teaching: someone standing about near a squadmate at work, well ahead of them in that trade, teaches them, and they learn up to twice as fast.",
       "A notice when a lesson starts, and when someone has learned all their teacher can give. Both can be turned off in the mod's settings.",
       "Works with Meitou 0.23.0 and newer again.",
+      "Teaching goes by trained skill, so someone hurt, drugged or tired can still teach what they know.",
       "With The Wasteland Remembers (its next build) loaded, time spent teaching and learning goes in your squad's record, and a learner who has learned all a teacher can give is written into History."
     ]
   },
