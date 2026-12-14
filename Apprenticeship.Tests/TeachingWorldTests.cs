@@ -394,13 +394,81 @@ public class TeachingWorldTests
         Assert.Equal(expected is null ? [] : [expected], t.Notices);
     }
 
+    /// <summary>Teaches cooking for <paramref name="hours"/> game hours, an hour a snapshot.</summary>
+    static void Teach(Town t, CharacterStats cook, int hours)
+    {
+        for (int h = 0; h < hours; h++)
+        {
+            t.Work(cook);
+            t.PassHours(1);
+            t.Settle();
+        }
+    }
+
+    [Fact]
+    public void A_teacher_says_a_line_every_three_hours_of_teaching()
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Settle();
+
+        Teach(t, cook, 2);
+        Assert.Empty(t.Said);
+        Teach(t, cook, 1);
+        Assert.Equal(["Hollin: " + TeacherLines.Line("Cooking", 0)], t.Said);
+        Teach(t, cook, 3);
+        Assert.Equal("Hollin: " + TeacherLines.Line("Cooking", 1), t.Said[^1]);
+        Assert.Equal(2, t.Said.Count);
+    }
+
+    [Fact]
+    public void No_lesson_no_line_and_the_setting_silences_them()
+    {
+        var t = new Town();
+        t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Settle();
+        for (int h = 0; h < 6; h++)
+        {
+            t.PassHours(1);
+            t.Settle();
+        }
+        Assert.Empty(t.Said);
+
+        var quiet = new Town(new ApprenticeshipSettings { TeachersSpeak = false });
+        var cook = quiet.Put("Kite", 10, at: Vector3.Zero);
+        quiet.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        quiet.Settle();
+        Teach(quiet, cook, 6);
+        Assert.Empty(quiet.Said);
+    }
+
+    [Fact]
+    public void With_TWR_loaded_lines_come_four_times_as_rarely()
+    {
+        var t = new Town(twr: new TwrLink(() => typeof(WorldTwr)));
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Settle();
+
+        Teach(t, cook, 11);
+        Assert.Empty(t.Said);
+        Teach(t, cook, 1);
+        Assert.Single(t.Said);
+    }
+
     sealed class Town
     {
         readonly World _world = new(new WorldSettings(), new OpenGroundWalkability((_, _) => 0));
         public List<string> Notices { get; } = [];
 
         public Town(ApprenticeshipSettings? settings = null, TwrLink? twr = null, KenZzzLink? kenzzz = null) =>
-            _world.AddSystem(System = new TeachingSystem(settings ?? new ApprenticeshipSettings(), Notices.Add, twr, kenzzz, log: Log.Add));
+            _world.AddSystem(System = new TeachingSystem(settings ?? new ApprenticeshipSettings(), Notices.Add, twr, kenzzz, log: Log.Add,
+                say: (world, who, text) => Said.Add($"{world.Characters.NameOf(who)}: {text}")));
+
+        /// <summary>The teachers' lines, "Hollin: ...".</summary>
+        public List<string> Said { get; } = [];
 
         public List<string> Log { get; } = [];
 
