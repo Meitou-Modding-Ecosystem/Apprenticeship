@@ -87,6 +87,35 @@ public class TeachingWorldTests
     }
 
     [Fact]
+    public void A_modifier_on_the_teacher_does_not_move_what_they_can_teach()
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 45, at: Vector3.Zero);
+        var hollin = t.Put("Hollin", 60, at: new Vector3(50, 0, 0));   // trained 60: teaches up to 50
+        hollin.Modifiers.Set("test.tired", StatsEnumerated.Cooking, -18);  // reads 42: below the learner
+        t.Settle();
+
+        Assert.True(t.Work(cook) > Alone(45) * 1.2f);
+        t.Settle();
+        Assert.Equal(["Hollin is teaching Kite cooking, up to level 50."], t.Notices);
+    }
+
+    [Fact]
+    public void A_modifier_on_the_learner_does_not_graduate_them_early()
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 30, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // stops at 40
+        t.Settle();
+        t.Work(cook);
+        t.Settle();
+
+        cook.Modifiers.Set("test.rested", StatsEnumerated.Cooking, 15);   // reads 45, trained 30
+        t.Settle();
+        Assert.Single(t.Notices);                             // still learning
+    }
+
+    [Fact]
     public void With_TWR_8_each_snapshot_reports_the_time_taught_and_graduation_once()
     {
         WorldTwr.Calls.Clear();
@@ -127,6 +156,13 @@ public class TeachingWorldTests
             Calls.Add($"graduated {teacher} {learner} {skill} {source}");
             return true;
         }
+    }
+
+    static float Alone(float level)
+    {
+        var stats = Stats(level);
+        Xp.Continuous(stats, Race, StatsEnumerated.Cooking, 1, 1, ExperienceSource.Work);
+        return stats[StatsEnumerated.Cooking] - level;
     }
 
     static float Alone40()
