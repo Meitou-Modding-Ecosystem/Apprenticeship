@@ -319,6 +319,31 @@ public class TeachingWorldTests
         Assert.Null(t.Caption("Kite"));
     }
 
+    [Theory]
+    [InlineData(4, 10, 1.0f)]                                 // Hollin stands 5 m off: out of a 4 m range
+    [InlineData(5, 10, 1.75f)]
+    [InlineData(15, 30, 1.75f)]                               // 40 ahead, 30 needed: the full boost
+    public void The_sliders_change_who_teaches_and_how_much(int range, int levelsAhead, float times)
+    {
+        var t = new Town(new ApprenticeshipSettings { TeacherRange = range, LevelsAhead = levelsAhead });
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Settle();
+
+        Assert.Equal(times * Alone(), t.Work(cook), 4);
+    }
+
+    [Fact]
+    public void Lessons_stop_as_close_to_the_teacher_as_the_levels_ahead_setting()
+    {
+        var t = new Town(new ApprenticeshipSettings { LevelsAhead = 30 });
+        var cook = t.Put("Kite", 25, at: Vector3.Zero);       // 25 behind: not far enough for 30
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Settle();
+
+        Assert.Equal(Alone(25), t.Work(cook), 4);
+    }
+
     sealed class Town
     {
         readonly World _world = new(new WorldSettings(), new OpenGroundWalkability((_, _) => 0));

@@ -64,7 +64,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     /// <summary>
     /// The rules' settings from the player's.
     /// </summary>
-    TeachingSettings Rules => new() { Enabled = settings.Teaching };
+    TeachingSettings Rules => settings.Rules();
 
     /// <summary>
     /// The gain, multiplied when a free teacher stands near. Any thread: reads only the snapshot.
