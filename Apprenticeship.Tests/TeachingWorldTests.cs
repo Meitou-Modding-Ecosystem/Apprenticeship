@@ -476,6 +476,20 @@ public class TeachingWorldTests
     }
 
     [Fact]
+    public void A_squad_on_autonomy_still_teaches_as_with_TWRs_squad_roles()
+    {
+        var t = new Town();
+        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
+        t.Autonomous("Kite", "Hollin");
+        t.Settle();
+
+        Assert.True(t.Work(cook) > Alone() * 1.5f);
+        t.Settle();
+        Assert.Single(t.Notices);
+    }
+
+    [Fact]
     public void A_slave_the_squad_owns_neither_teaches_nor_learns_but_another_factions_slave_does()
     {
         var t = new Town();
@@ -579,6 +593,20 @@ public class TeachingWorldTests
         }
 
         int _squads;
+
+        /// <summary>
+        /// Puts the named characters in one squad the player still leads, switched to autonomy as TWR's squad roles do (not independent).
+        /// </summary>
+        public void Autonomous(params string[] names)
+        {
+            var squad = new Squad { Id = 950 + _squads++, TemplateId = "player", Autonomous = true };
+            foreach (var name in names)
+            {
+                squad.Members.Add(_ids[name]);
+                Cold(name).SquadId = squad.Id;
+            }
+            _world.Squads.Add(squad);
+        }
 
         /// <summary>Makes the named character a slave of <paramref name="owner"/> (their own faction, 0, as SlaverMod's port does).</summary>
         public void Enslave(string name, int owner = 0) => (Cold(name).SlaveState, Cold(name).SlaveOwner) = (1, owner);
