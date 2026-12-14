@@ -53,7 +53,7 @@ work for now.
 
 ## Part 1: squadmates teach each other
 **Rule** (`TeachingRules.Find`, defaults in `TeachingSettings`):
-- Skills: Weapon / Armour / Bow Smith, Engineering, Science, Robotics, Cooking, Farming, Labouring, Field Medic. Combat skills are
+- Skills (as the skills screen names them): Weapon / Armour / Crossbow Smith, Engineer, Science, Robotics, Cooking, Farming, Labouring, Field Medic. Combat skills are
   left to Sparring and the Arena.
 - Sources: Work, Building, FirstAid. Gains from anything else pass untouched.
 - Teacher: any of the player's people (any squad, not only the learner's) within 15 m (150 units), idle, awake, not in a fight, at
@@ -141,13 +141,13 @@ then leaves the remote spot for good:
 Chosen by the owner 2026-12-14: all five, with the places they settle. Together A to D cover every trade Part 1 teaches; E is the
 combat master. Names are working names. B keeps the Ashlands (Catun was the fallback, not chosen); E keeps Last Stand.
 
-- **A. The Deadlands, Black Desert City. Robotics, Engineering, Science.** A Skeleton town in the middle of the Deadlands: constant acid
+- **A. The Deadlands, Black Desert City. Robotics, Engineer, Science.** A Skeleton town in the middle of the Deadlands: constant acid
   rain and acidic ground, Iron Spiders about, "not a place for humans" (kenshi.wiki *Deadlands*, *Black Desert City*). Run by Skeletons
   who talk; it has a robotics shop, and the Scraphouse next door sells AI cores and engineering research. Master: a Skeleton who kept
   the Second Empire's machines running, now repairing the town's own (working name **Tollan**). Getting there needs acid protection, or
   Hivers and Skeletons. *Settles at* World's End (Arm of Okran), home of the Machinists' University (kenshi.wiki
   *World's End*).
-- **B. The Ashlands, near Cat-Lon's Exile. Weapon Smith, Armour Smith, Bow Smith.** "Officially un-survivable" (Tech Hunter notes):
+- **B. The Ashlands, near Cat-Lon's Exile. Weapon Smith, Armour Smith, Crossbow Smith.** "Officially un-survivable" (Tech Hunter notes):
   Skeleton Legion patrols, Iron Spiders, Cleanser units, poison gas clouds; the Second Empire's old domain and a source of Meitou-grade
   blades (kenshi.wiki *Ashlands*, *Cat-Lon's Exile*). Master: a lone Skeleton smith working a ruin's forge, the last who knows the
   Empire's methods (working name **Old Ashwright**). Needs a small new place of our own (a hermit's forge), since the Ashlands' factions

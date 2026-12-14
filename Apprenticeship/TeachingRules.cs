@@ -43,7 +43,7 @@ public static class TeachingRules
     /// <summary>The skills a squadmate can be taught by another (Kenshi's skill screen names). Combat is left to sparring mods.</summary>
     public static readonly IReadOnlySet<string> Teachable = new HashSet<string>(StringComparer.Ordinal)
     {
-        "Weapon Smith", "Armour Smith", "Bow Smith", "Engineering", "Science", "Robotics", "Cooking", "Farming", "Labouring", "Field Medic",
+        "Weapon Smith", "Armour Smith", "Crossbow Smith", "Engineer", "Science", "Robotics", "Cooking", "Farming", "Labouring", "Field Medic",
     };
 
     /// <summary>Gains that come from doing the work; a lesson only boosts these.</summary>
