@@ -15,7 +15,7 @@ namespace Apprenticeship;
 /// bond (<see cref="Bonds"/>), saved with the game.
 /// </summary>
 public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<string> notice, TwrLink? twr = null, KenZzzLink? kenzzz = null,
-    WorkBarsLink? workBars = null) : IExperienceFilter, IModSaveData
+    WorkBarsLink? workBars = null, Action<string>? log = null) : IExperienceFilter, IModSaveData
 {
     /// <summary>
     /// The most game hours one snapshot adds to a bond: a jump in the clock (a load, a long sleep skipped) is not a lesson.
@@ -55,6 +55,12 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
 
     long _next = long.MinValue, _last = long.MinValue;
     double _lastHours = double.NaN;
+
+    /// <summary>
+    /// The game day being summed for the log, and each pair's hours at lessons in it with their names at the time.
+    /// </summary>
+    long _day = long.MinValue;
+    readonly Dictionary<PairKey, (string Teacher, string Learner, double Hours)> _today = [];
 
     /// <summary>
     /// Days at lessons for each pair, changed only by the serial step and by <see cref="Read"/>.
@@ -106,6 +112,13 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
             .ToDictionary(g => g.Key, g => g.MaxBy(h => h.Value) is var best ? (best.Key.Teacher, best.Value) : default);
 
         var rules = Rules;
+        Summarise(world, log);
+        foreach (var pair in hits.Where(p => !_graduated.Contains(p)))
+        {
+            var (teacherName, learnerName, hours) = _today.GetValueOrDefault(pair, (Name(world, pair.Teacher), Name(world, pair.Learner), 0));
+            _today[pair] = (teacherName, learnerName, hours + days * 24);
+        }
+
         foreach (var (teacher, learner) in hits.Where(p => !_graduated.Contains(p)).Select(p => (p.Teacher, p.Learner)).Distinct())
             Bonds.Add(Lasting(world, teacher), Lasting(world, learner), days);
 
@@ -135,6 +148,25 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
 
         workBars?.Show(Caption);
         _learners = settings.Teaching ? Snapshot(world, rules.Range, _kenzzz, Bonds) : [];
+    }
+
+    /// <summary>
+    /// When the game day has changed since the last snapshot: one line in the log for the day before, the time each pair spent at lessons
+    /// ("Lessons on day 12: Hollin taught Kite cooking for 2.4 hours."), if any.
+    /// </summary>
+    void Summarise(World world, Action<string>? write)
+    {
+        long day = (long)Math.Floor(world.GameHours / 24);
+        if (_day == long.MinValue) _day = day;
+        if (day == _day) return;
+
+        var taught = _today.Where(p => p.Value.Hours >= 0.05).OrderBy(p => p.Key.Learner.Slot).ThenBy(p => p.Key.Skill)
+            .Select(p => string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"{p.Value.Teacher} taught {p.Value.Learner} {Skills.Trade(p.Key.Skill)} for {p.Value.Hours:0.0} hours"))
+            .ToList();
+        if (taught.Count > 0) write?.Invoke($"Lessons on day {_day}: {string.Join("; ", taught)}.");
+        _today.Clear();
+        _day = day;
     }
 
     /// <summary>

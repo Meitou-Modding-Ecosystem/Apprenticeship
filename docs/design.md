@@ -67,7 +67,7 @@ work for now.
 - Notice when a lesson starts: "Hollin is teaching Kite Weapon Smith (to level 52)". Once per pair and skill per session.
 - Graduation (`TeachingRules.Graduated`): "Kite has learned all Hollin can teach." The payoff moment.
 - Rare overhead lines from the teacher while teaching (`World.Bark`, Meitou 0.17+). Squadmates only; British voice.
-- A daily summary line in the log (who taught whom, levels gained by teaching).
+- A daily summary line in the log (built: who taught whom, and for how long).
 
 **Bonds** (phase 4, built): days a pair spend at lessons are saved; up to +0.25 on the multiplier after 10 days (`MaxBondBonus`,
 `FullBondDays`). Losing a teacher could be marked, for other mods to read.

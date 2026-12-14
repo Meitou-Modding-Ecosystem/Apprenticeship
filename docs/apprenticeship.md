@@ -27,6 +27,9 @@ One of the player's people at work in a trade learns faster while another of the
   (`TeachingSystem`); the experience filter reads only that snapshot, from any thread.
 - **Notices** (the interface's notice line, and the game log): "Hollin is teaching Kite cooking, up to level 40." once per teacher, learner
   and trade each session; "Kite has learned all the cooking Hollin can teach." when the learner reaches the stop level.
+- **Daily log line** (the game log only): at the first snapshot of a new game day, "Lessons on day 12: Hollin taught Kite cooking for 2.4
+  hours; ..." for the day before, the time each pair and trade spent at lessons (counted as bonds count it); nothing on a day without
+  lessons.
 
 ## Gain log (phase 1, a test build)
 
