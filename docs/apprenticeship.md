@@ -107,7 +107,12 @@ TWR reads `MastersApi.Rows()` back and talks only about masters with `InGame` an
 - **Teacher lines:** after every 3 game hours a teacher has spent teaching (every 12 with The Wasteland Remembers loaded, which has its
   own talk), they say a line over their head (`World.Bark`): their first pair's trade lines, then the general ones, in turn
   (`TeacherLines`). Counted as bonds count time. Each line is checked against kenshi.wiki; the pages are next to the lines in
-  `TeacherLines.cs` and in docs/design.md "Teacher lines".
+  `TeacherLines.cs` and in docs/design.md "Teacher lines". The teacher turns to face the learner first.
+- **Demonstrations:** every 30 game seconds of a lesson the teacher turns to face the learner of their first pair and, for 5 seconds,
+  plays the clip the learner's work plays (`Demonstrations`): the machine's own clip (stove, forge, bench, drill), else the learner's
+  standing work clip; `medic` (kneeling) for building, delivering materials, prospecting and first aid; `stonemine` for dismantling and a
+  machine without a clip. Work without a clip only turns the teacher. The clip is `CharacterCold.ModClip`, new in Meitou 0.29 and set
+  by reflection: on older releases the teacher only turns. It stops as soon as the lesson does.
 
 ## Settings
 
@@ -120,11 +125,12 @@ Settings screen, Mods page, Apprenticeship:
 - **Levels ahead** (10, 5 to 30): how far ahead a teacher must be, and how close to the teacher lessons stop.
 - **Lesson notices** (on, shown while teaching is on): the notices above; they still go to the game log when off.
 - **Teachers speak** (on, shown while teaching is on): the teacher lines above.
+- **Teachers demonstrate** (on, shown while teaching is on): the demonstrations above.
 - **Log experience gains (test)** (off): the gain log above. It sees gains after teaching has multiplied them.
 
 ## Code
 
-- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Masters`: the roster. `MastersApi`: the API above. `TwrLink`, `MasterNews`: the soft link to The Wasteland Remembers and what it is told (below). `KenZzzLink`: KenZzz's Tired stacks. `WorkBarsLink`: the caption on Work Bars' bars. `Skills`: engine skills and sources in the rules' terms, and the trades' names. `TeacherLines`: what teachers say.
+- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Masters`: the roster. `MastersApi`: the API above. `TwrLink`, `MasterNews`: the soft link to The Wasteland Remembers and what it is told (below). `KenZzzLink`: KenZzz's Tired stacks. `WorkBarsLink`: the caption on Work Bars' bars. `Skills`: engine skills and sources in the rules' terms, and the trades' names. `TeacherLines`: what teachers say. `Demonstrations`: the clip a teacher shows and turning to the learner.
 - `TeachingSystem`: the snapshot, the filter, the notices and saving bonds. `Bonds`: days at lessons per pair. `Availability`: idle, awake, in a fight.
 - `GainLogSystem`: the phase 1 filter and log. `GainTally`: gains counted from any thread, drained by the serial step.
 - Tests (`Apprenticeship.Tests`): the rules, the mappings, and teaching and the gain log in synthetic worlds with the real engine; no game install.
