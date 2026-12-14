@@ -62,6 +62,12 @@ public sealed class ApprenticeshipSettings
     public bool Notices { get; set; } = true;
 
     /// <summary>
+    /// A teacher says a short line about the work now and then (<see cref="Apprenticeship.TeacherLines"/>).
+    /// </summary>
+    [Setting("Teachers speak", Hint = "Now and then a teacher says something about the work over their head.", VisibleWhen = nameof(Teaching))]
+    public bool TeachersSpeak { get; set; } = true;
+
+    /// <summary>
     /// Phase 1: write every experience gain, counted once a minute, and the player's people's state to the game log. Changes no gain.
     /// </summary>
     [Setting("Log experience gains (test)", Hint = "Writes a summary of every skill gain to the game log once a minute, for the mod's maker.")]

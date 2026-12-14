@@ -66,7 +66,25 @@ work for now.
 **Feedback**
 - Notice when a lesson starts: "Hollin is teaching Kite Weapon Smith (to level 52)". Once per pair and skill per session.
 - Graduation (`TeachingRules.Graduated`): "Kite has learned all Hollin can teach." The payoff moment.
-- Rare overhead lines from the teacher while teaching (`World.Bark`, Meitou 0.17+). Squadmates only; British voice.
+- Rare overhead lines from the teacher while teaching (`World.Bark`, Meitou 0.17+; built: every 3 game hours of teaching, 12 with TWR).
+  Squadmates only; British voice. The lines, and the kenshi.wiki pages each was checked against (2026-12-14):
+  - Any trade: "Slower. Get it right first; fast comes later." / "Eyes on the work, not on me." / "Not bad. Not good either. Again."
+  - Weapon smith (/weapon-smith, quality grades from "Rusted Junk"): "Mind the edge. Nobody pays good cats for rusted junk."
+  - Armour smith (/armour-smith): "Leave a gap in that plating and someone'll find it with a blade."
+  - Crossbow smith (/crossbow-crafting-bench, /crossbows: a Junkbow is 4 Steel Bars and a Hinge, no wood): "Steel bars cost a fortune. Don't
+    waste them on a bad Junkbow."
+  - Engineer (/building-materials, /engineer: construction uses them up, "heavy and difficult to transport"; the wiki doesn't say repairs use
+    them, so no line says so): "Building materials are heavy to haul. Don't waste a single one."
+  - Science (/science): "Read it again, properly this time."
+  - Robotics (/robotics, /medical-items: more skill uses a repair kit up more slowly; skeletons' and robot limbs' wear is mended only in a
+    Skeleton Repair Bed): "Go easy on the kit. A clumsy hand wastes half of it." / "Patch the limb now. The wear and tear's a job for the
+    repair bed."
+  - Cooking (/cooking: the skill is only how fast; food doesn't burn): "Faster. They'll be hungry long before you're done."
+  - Farming (/farming: farms take water; an unskilled farmer messes up some of the crop): "Pick it clean. Leave half the crop and you've
+    wasted the water."
+  - Labouring (/labouring: mining and machinery): "Keep a steady pace. The ore's not going anywhere."
+  - Field medic (/field-medic: stops bleeding wounds): "Stop the bleeding first. Then you can panic."
+  - Dropped: a crossbow line on ruining parts (crafting can't fail) and a splint line (redoing a splint isn't in the game as far as checked).
 - A daily summary line in the log (built: who taught whom, and for how long).
 
 **Bonds** (phase 4, built): days a pair spend at lessons are saved; up to +0.25 on the multiplier after 10 days (`MaxBondBonus`,

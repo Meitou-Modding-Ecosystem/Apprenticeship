@@ -15,8 +15,15 @@ namespace Apprenticeship;
 /// bond (<see cref="Bonds"/>), saved with the game.
 /// </summary>
 public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<string> notice, TwrLink? twr = null, KenZzzLink? kenzzz = null,
-    WorkBarsLink? workBars = null, Action<string>? log = null) : IExperienceFilter, IModSaveData
+    WorkBarsLink? workBars = null, Action<string>? log = null, Action<World, CharacterId, string>? say = null) : IExperienceFilter, IModSaveData
 {
+    readonly Action<World, CharacterId, string> _say = say ?? ((world, who, text) => world.Bark(who, text));
+
+    /// <summary>
+    /// Each teacher's game hours of teaching since their last line, and how many lines they have said this session (<see cref="TeacherLines"/>).
+    /// </summary>
+    readonly Dictionary<CharacterId, (double Hours, int Said)> _talk = [];
+
     /// <summary>
     /// The most game hours one snapshot adds to a bond: a jump in the clock (a load, a long sleep skipped) is not a lesson.
     /// </summary>
@@ -133,6 +140,8 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         foreach (var (teacher, learner) in hits.Where(p => !_graduated.Contains(p)).Select(p => (p.Teacher, p.Learner)).Distinct())
             Bonds.Add(Lasting(world, teacher), Lasting(world, learner), days);
 
+        Talk(world, hits.Where(p => !_graduated.Contains(p)), days * 24);
+
         foreach (var pair in hits.OrderBy(p => p.Learner.Slot).ThenBy(p => p.Skill))
         {
             if (_graduated.Contains(pair)) continue;
@@ -159,6 +168,28 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
 
         workBars?.Show(Caption);
         _learners = settings.Teaching ? Snapshot(world, rules.Range, _kenzzz, Bonds) : [];
+    }
+
+    /// <summary>
+    /// Adds <paramref name="hours"/> to each teacher in <paramref name="pairs"/>; one with <see cref="TeacherLines.Every"/> hours since their
+    /// last line says the next, about the trade of their first pair.
+    /// </summary>
+    void Talk(World world, IEnumerable<PairKey> pairs, double hours)
+    {
+        if (!settings.TeachersSpeak || hours <= 0) return;
+        double every = TeacherLines.Every(twr?.Version > 0);
+        foreach (var first in pairs.OrderBy(p => p.Teacher.Slot).ThenBy(p => p.Learner.Slot).ThenBy(p => p.Skill).GroupBy(p => p.Teacher)
+                     .Select(g => g.First()))
+        {
+            var (since, said) = _talk.GetValueOrDefault(first.Teacher);
+            since += hours;
+            if (since >= every)
+            {
+                _say(world, first.Teacher, TeacherLines.Line(Skills.Teachable(first.Skill)!, said));
+                (since, said) = (0, said + 1);
+            }
+            _talk[first.Teacher] = (since, said);
+        }
     }
 
     /// <summary>

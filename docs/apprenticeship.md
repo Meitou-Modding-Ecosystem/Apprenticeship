@@ -101,6 +101,10 @@ use and calls it from the serial step; each call checks TWR's `Version` and does
 | A master is placed | `LeaveAloneId` (6). Not called yet |
 
 TWR reads `MastersApi.Rows()` back and talks only about masters with `InGame` and `Alive`.
+- **Teacher lines:** after every 3 game hours a teacher has spent teaching (every 12 with The Wasteland Remembers loaded, which has its
+  own talk), they say a line over their head (`World.Bark`): their first pair's trade lines, then the general ones, in turn
+  (`TeacherLines`). Counted as bonds count time. Each line is checked against kenshi.wiki; the pages are next to the lines in
+  `TeacherLines.cs` and in docs/design.md "Teacher lines".
 
 ## Settings
 
@@ -112,11 +116,12 @@ Settings screen, Mods page, Apprenticeship:
 - **Teacher range (m)** (15, 5 to 50): how near a teacher must stand.
 - **Levels ahead** (10, 5 to 30): how far ahead a teacher must be, and how close to the teacher lessons stop.
 - **Lesson notices** (on, shown while teaching is on): the notices above; they still go to the game log when off.
+- **Teachers speak** (on, shown while teaching is on): the teacher lines above.
 - **Log experience gains (test)** (off): the gain log above. It sees gains after teaching has multiplied them.
 
 ## Code
 
-- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Masters`: the roster. `MastersApi`: the API above. `TwrLink`, `MasterNews`: the soft link to The Wasteland Remembers and what it is told (below). `KenZzzLink`: KenZzz's Tired stacks. `WorkBarsLink`: the caption on Work Bars' bars. `Skills`: engine skills and sources in the rules' terms, and the trades' names.
+- `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Masters`: the roster. `MastersApi`: the API above. `TwrLink`, `MasterNews`: the soft link to The Wasteland Remembers and what it is told (below). `KenZzzLink`: KenZzz's Tired stacks. `WorkBarsLink`: the caption on Work Bars' bars. `Skills`: engine skills and sources in the rules' terms, and the trades' names. `TeacherLines`: what teachers say.
 - `TeachingSystem`: the snapshot, the filter, the notices and saving bonds. `Bonds`: days at lessons per pair. `Availability`: idle, awake, in a fight.
 - `GainLogSystem`: the phase 1 filter and log. `GainTally`: gains counted from any thread, drained by the serial step.
 - Tests (`Apprenticeship.Tests`): the rules, the mappings, and teaching and the gain log in synthetic worlds with the real engine; no game install.
