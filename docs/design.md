@@ -70,7 +70,7 @@ work for now.
 - A daily summary line in the log (built: who taught whom, and for how long).
 
 **Bonds** (phase 4, built): days a pair spend at lessons are saved; up to +0.25 on the multiplier after 10 days (`MaxBondBonus`,
-`FullBondDays`). Losing a teacher could be marked, for other mods to read.
+`FullBondDays`). Losing a teacher (or a pupil) after a day or more together is a notice (built); TWR has no call for it yet.
 
 **Dropped** (the owner, 2026-12-14): written lessons for now; the teacher's Science scaling the boost (most squads have only one to
 three researchers, so it would rarely matter).

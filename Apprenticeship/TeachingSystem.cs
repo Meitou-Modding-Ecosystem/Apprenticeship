@@ -63,6 +63,16 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     readonly Dictionary<PairKey, (string Teacher, string Learner, double Hours)> _today = [];
 
     /// <summary>
+    /// The least time at lessons together, in game days, for a death to be told as losing a teacher or a pupil.
+    /// </summary>
+    public const double LossDays = 1;
+
+    /// <summary>
+    /// The player's people alive at the last snapshot, by lasting id, with their names; empty until a bond exists.
+    /// </summary>
+    Dictionary<ulong, string> _living = [];
+
+    /// <summary>
     /// Days at lessons for each pair, changed only by the serial step and by <see cref="Read"/>.
     /// </summary>
     internal Bonds Bonds { get; } = new();
@@ -113,6 +123,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
 
         var rules = Rules;
         Summarise(world, log);
+        Losses(world);
         foreach (var pair in hits.Where(p => !_graduated.Contains(p)))
         {
             var (teacherName, learnerName, hours) = _today.GetValueOrDefault(pair, (Name(world, pair.Teacher), Name(world, pair.Learner), 0));
@@ -148,6 +159,41 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
 
         workBars?.Show(Caption);
         _learners = settings.Teaching ? Snapshot(world, rules.Range, _kenzzz, Bonds) : [];
+    }
+
+    /// <summary>
+    /// For each of the player's people who died since the last snapshot, a notice for each living one of the player's people with a bond of at
+    /// least <see cref="LossDays"/>: "Kite has lost Hollin, after 3 days at lessons together." Either may have been the teacher.
+    /// </summary>
+    void Losses(World world)
+    {
+        if (Bonds.Count == 0) return;
+        var chars = world.Characters;
+        var living = new Dictionary<ulong, string>();
+        var died = new List<(ulong Id, string Name)>();
+        for (int slot = 0; slot < chars.Previous.Length; slot++)
+        {
+            if (!chars.Previous[slot].Alive || chars.Cold(slot) is not { IsPlayer: true } cold) continue;
+            ulong id = Lasting(world, chars.IdOf(slot));
+            if (cold.Medical?.Dead == true)
+            {
+                if (_living.ContainsKey(id)) died.Add((id, cold.Name));
+            }
+            else living[id] = cold.Name;
+        }
+
+        foreach (var (dead, deadName) in died)
+        {
+            foreach (var (id, name) in living)
+            {
+                double days = Bonds.Days(id, dead);
+                if (days < LossDays) continue;
+                int whole = (int)Math.Floor(days);
+                notice($"{name} has lost {deadName}, after {whole} {(whole == 1 ? "day" : "days")} at lessons together.");
+            }
+        }
+
+        _living = living;
     }
 
     /// <summary>
