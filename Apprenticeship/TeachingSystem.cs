@@ -145,7 +145,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
 
         foreach (var pair in hits.OrderBy(p => p.Learner.Slot).ThenBy(p => p.Skill))
         {
-            // A wider gap can restart lessons. Only the graduation is once per session.
+            // A wider gap can restart lessons. Keep notices and graduation reports once per session.
             if (!_graduated.Contains(pair)) _taught.Add(pair);
             twr?.Teaching(Lasting(world, pair.Teacher), Lasting(world, pair.Learner), Skills.Teachable(pair.Skill)!, seconds);
             if (_announced.Add(pair) && Level(world, pair.Teacher, pair.Skill) is { } t)

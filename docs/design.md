@@ -59,7 +59,7 @@ work for now.
 - Sources: Work, Building, FirstAid. Gains from anything else pass untouched.
 - Teacher: any of the player's people (any squad, not only the learner's) within 15 m (150 units), idle, awake, not in a fight, more than
   10 levels ahead. See [teacher selection](apprenticeship.md#squad-teaching) for ties.
-- Boost: x1.5 at a 10-level gap rising to x1.75 at 40 (the owner, 2026-12-14: was x2.0; with a full bond the top is x2.0). Teaching stops 10 levels below the teacher (no teacher is found past
+- Boost: about x1.5 just above a 10-level gap rising to x1.75 at 40 (the owner, 2026-12-14: was x2.0; with a full bond the top is x2.0). Teaching stops 10 levels below the teacher (no teacher is found past
   it). The gain's cap is not lowered: it shapes the game's curve (amount x ((cap - level) / cap)^2), so lowering it would shrink every
   gain (found 2026-12-14 in the engine's `CharacterStats.CoreGain`). Past the stop the learner trains normally.
 - Cost: the teacher's time. An idle teacher isn't working.

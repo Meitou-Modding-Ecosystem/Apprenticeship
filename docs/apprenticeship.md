@@ -16,7 +16,7 @@ One of the player's people at work in a trade learns faster while another of the
 - **Teacher:** any of them (any squad) within 15 m (150 world units) who is idle, awake and not fighting, and more than 10
   levels ahead. Levels are the trained ones (`CharacterStats.Stored`): injuries, drugs and other mods' effects don't move them. The largest boost wins, including bonds and fatigue. Ties go by higher skill, then shorter distance, then lower slot. **Idle** is provisional (`Availability`) until the gain
   log's play session: not working a machine, not in a bed or cage, not carried, and standing or wandering.
-- **Boost:** each gain is multiplied by x1.5 at a 10-level gap, rising to x1.75 at 40 or more. The gain's cap is left alone: it shapes the
+- **Boost:** each gain is multiplied by about x1.5 just above a 10-level gap, rising to x1.75 at 40 or more. The gain's cap is left alone: it shapes the
   game's curve (amount x ((cap - level) / cap)^2), so lowering it would shrink the gain. Teaching stops 10 levels below the teacher; from
   there the learner trains at the normal rate. If the gap widens again, lessons resume without repeating the notices.
 - **Bonds:** game time two of the player's people spend at lessons together (either one teaching, any trade) adds to the boost: up to
