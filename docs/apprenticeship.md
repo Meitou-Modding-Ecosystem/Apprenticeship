@@ -13,8 +13,8 @@ One of the player's people at work in a trade learns faster while another of the
   mod runs as people of its own (Fiefdom's townsfolk, guards and lent squads), and a slave the character's own faction owns (SlaverMod's
   port); a squadmate who is another faction's slave still counts. They neither teach nor learn, and get no loss notice. A squad switched to autonomy but not independent (TWR's squad roles)
   still counts: the player still leads it.
-- **Teacher:** any of them (any squad) within 15 m (150 world units) who is idle, awake and not fighting, and at least 10
-  levels ahead. Levels are the trained ones (`CharacterStats.Stored`): injuries, drugs and other mods' effects don't move them. The most skilled teaches; ties go to the nearer, then the lower slot. **Idle** is provisional (`Availability`) until the gain
+- **Teacher:** any of them (any squad) within 15 m (150 world units) who is idle, awake and not fighting, and more than 10
+  levels ahead. Levels are the trained ones (`CharacterStats.Stored`): injuries, drugs and other mods' effects don't move them. The largest boost wins, including bonds and fatigue. Ties go by higher skill, then shorter distance, then lower slot. **Idle** is provisional (`Availability`) until the gain
   log's play session: not working a machine, not in a bed or cage, not carried, and standing or wandering.
 - **Boost:** each gain is multiplied by x1.5 at a 10-level gap, rising to x1.75 at 40 or more. The gain's cap is left alone: it shapes the
   game's curve (amount x ((cap - level) / cap)^2), so lowering it would shrink the gain. Teaching stops 10 levels below the teacher; from
@@ -99,16 +99,19 @@ use and calls it from the serial step; each call checks TWR's `Version` and does
 | When | Call (TWR version) |
 | --- | --- |
 | Each snapshot, for each pair taught since the last | `Teaching(teacher, learner, skill, seconds)` (8): lasting ids, the skill-screen name, game seconds since the last snapshot (a pair with a boosted gain in that time counts for all of it) |
-| A learner graduates (once per pair a session) | `Graduated(teacher, learner, skill)` (8): TWR writes the History line |
+| A learner graduates (once per pair and trade per session) | `Graduated(teacher, learner, skill)` (8): TWR writes the History line |
 | A master's lesson | `MasterLesson(student, master, skill, town)` (8), else `Note` with the same line (1). Not called until the masters are in the world |
 | A master settles or dies | `Report` (2), lines in `MasterNews`. Not called yet |
 | A master is placed | `LeaveAloneId` (6). Not called yet |
 
 TWR reads `MastersApi.Rows()` back and talks only about masters with `InGame` and `Alive`.
+
+## Teacher lines and demonstrations
+
 - **Teacher lines:** after every 3 game hours a teacher has spent teaching (every 12 with The Wasteland Remembers loaded, which has its
   own talk), they say a line over their head (`World.Bark`): their first pair's trade lines, then the general ones, in turn
   (`TeacherLines`). Counted as bonds count time. Each line is checked against kenshi.wiki; the pages are next to the lines in
-  `TeacherLines.cs` and in docs/design.md "Teacher lines". The teacher turns to face the learner first.
+  `TeacherLines.cs` and in docs/design.md under "Feedback". The teacher turns to face the learner first.
 - **Demonstrations:** every 30 game seconds of a lesson the teacher turns to face the learner of their first pair and, for 5 seconds,
   plays the clip the learner's work plays (`Demonstrations`): the machine's own clip (stove, forge, bench, drill), else the learner's
   standing work clip; `medic` (kneeling) for building, delivering materials, prospecting and first aid; `stonemine` for dismantling and a
