@@ -86,7 +86,12 @@ a master only once `InGame` is true.
 
 ## Work Bars
 
-When Work Bars 0.2.0 or newer is loaded, `WorkBarsLink` finds its `WorkBarsApi` by reflection at the first snapshot and adds one caption: a
+[Work Bars 0.2.0](https://github.com/Meitou-Modding-Ecosystem/WorkBars/blob/work-bars-v0.2.0/WorkBars/WorkBarsApi.cs)
+exposes `WorkBars.WorkBarsApi` in assembly `WorkBars`. The link checks the public static integer field `Version` (at least 1)
+and calls `AddCaption(Func<World, CharacterId, string?>)`. Return null to leave a bar alone. Work Bars adds the parentheses
+and only calls the provider for characters who already have a bar.
+
+When that API is available, `WorkBarsLink` finds its `WorkBarsApi` by reflection at the first snapshot and adds one caption: a
 learner whose gain was boosted in the last second has "taught by Hollin, x1.75" after the bar's caption ("Dried meat (taught by Hollin,
 x1.75)"); everyone else has none. The link registers once for the mod and forwards to the running world's teaching system, so a load adds
 no second caption. Without Work Bars, or with an older one, nothing changes.
