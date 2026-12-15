@@ -32,7 +32,7 @@ work for now.
 4. **The masters' own level** in their skills: 100, or lower for some? It sets the top a lesson can reach (`MasterRules.Top`).
 5. **Rennet and Skeletons:** answered, no rule; she remarks on it in her dialogue and teaches anyway (the owner, 2026-12-14).
 6. **Other mods:** answered (the owner, 2026-12-14): KenZzz's Weary teacher gives -50% of the boost, Spent -75% (built); Dustlife and
-   Composer not planned. Husbandry and House of Pancakes wait on an engine change ("Proposal for the owner").
+   Composer not planned. Husbandry and House of Pancakes wait on an engine change ("An engine change for mods' experience").
 7. **Multiplayer:** answered, not now (the owner, 2026-12-14).
 8. **A master's faction:** answered (the owner, 2026-12-14): their own, neutral to friendly with everyone and allied with no one, so a
    town changing hands doesn't touch them; and very strong, to live where they live. Open: one faction for all five, or one each
@@ -347,8 +347,11 @@ reflection at run time, does nothing when they are missing, and needs none of th
     docs/depending-on-kenshi-races.md).
 - Work Bars: the caption hook (above), built.
 
-## Proposal for the owner: an engine change for mods' experience (not opened)
-One MeitouClient PR (into `fork`, org rules) fixes both Husbandry and House of Pancakes. **Not opened; the owner decides.** Read from
+## An engine change for mods' experience (opened upstream)
+Two PRs on VlcekM/MeitouClient, approved in advance by its maintainer (2026-12-15), fix both Husbandry and House of Pancakes: branches
+`claude/public-gain-source` and `claude/filter-mod-skill-gains` of Meitou-Modding-Ecosystem/MeitouClientSandbox. The sandbox is a test copy
+for the ecosystem's mod makers; it gets upstream changes through its sync PRs. Apprenticeship can use them once an upstream nightly has them
+and engine-update moves `engine`. Read from
 Meitou 0.28.2 (`engine/src/Meitou.Simulation/Bodies/CharacterStats.cs`):
 - today `Gain(stat, amount, cap)` is public and calls the internal `Gain(stat, amount, cap, ExperienceSource.Other)`; a mod skill's
   number returns `ModSkills.Of(stat)?.Gain(this, amount, cap)` before `Filtered()` runs.
