@@ -36,7 +36,7 @@ them Teacher, Near, Far and Patient below. Then in F10 > Characters (Edit charac
 1. **Lesson starts.** F10 > Combat: damage Patient. Near treats Patient with Teacher standing next to them.
    - [ ] Notice: "Teacher is teaching Near field medicine, up to level 40."
 2. **Faster learning.** Damage Patient again. Near treats one wound with Teacher close; then Far treats the same kind of wound with Teacher
-   far away (over 15 m, or in another building).
+   far away (over 15 m away, even in another building).
    - [ ] In `log.txt`, the `gain` lines' `avg` for Near's Medic is about 1.75 times Far's (a 40-level gap gives the top boost).
 3. **Work Bars** (if installed). While Near is learning:
    - [ ] Near's work bar says "(taught by Teacher, x1.75)" or similar. It goes away when the lesson stops.
@@ -44,7 +44,7 @@ them Teacher, Near, Far and Patient below. Then in F10 > Characters (Edit charac
    - [ ] Notice: "Teacher is teaching Near engineering, up to level 40."
 5. **A busy teacher doesn't teach.** Give Teacher a job (building, a machine) while Far works on the same thing.
    - [ ] No lesson notice for Far, and no Work Bars caption.
-6. **Teacher lines.** Keep a lesson going for 3 game hours (watch the clock; play at top speed).
+6. **Teacher lines.** Keep a lesson going for 3 game hours without TWR (watch the clock; play at top speed).
    - [ ] Teacher says a line over their head about the trade, roughly every 3 game hours of teaching.
    - [ ] Settings > Teachers speak off: no more lines.
 7. **Demonstrations** (Meitou 0.29). While a lesson runs, watch the teacher for 30 seconds at normal speed.
@@ -72,7 +72,7 @@ them Teacher, Near, Far and Patient below. Then in F10 > Characters (Edit charac
   - [ ] Notice: "Near has lost Teacher, after 1 day at lessons together."
 - **KenZzz** loaded: a Weary teacher gives half the boost, a Spent one a quarter (the Work Bars number shows it).
 - **Fiefdom** loaded: a squadmate settled in a Fiefdom town gets no lessons and teaches no one; rejoined, they teach again.
-- **The Wasteland Remembers** loaded: teacher lines are a quarter as frequent; lessons and graduations show up in TWR's records.
+- **The Wasteland Remembers** loaded: teacher lines are a quarter as frequent; lessons and graduations require WastelandApi 8 or newer to show up in TWR's records.
 
 ## Send back
 

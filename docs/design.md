@@ -1,6 +1,6 @@
 # Apprenticeship: design
 
-A standalone Meitou code mod: squadmates teach each other the trades, and named masters out in the world sell lessons. Needs no other
+A standalone Meitou code mod: squadmates teach each other the trades, with paid lessons planned for a later version. Needs no other
 mod. The rules live free of the engine in `Apprenticeship/TeachingRules.cs` and `MasterRules.cs`, with their tests. What is built is
 in [apprenticeship.md](apprenticeship.md).
 
@@ -24,8 +24,7 @@ in [apprenticeship.md](apprenticeship.md).
 1. **The mod's name:** answered, Apprenticeship (the owner, 2026-12-14).
 2. **A master as a neighbour in the player's Fiefdom town:** answered, later, behind a setting (the owner, 2026-12-14). Their own
    places first.
-3. **A block of numbers for the dialogue:** answered, claim 5400-5499 (the owner, 2026-12-14). Not claimed yet: the PR to
-   GutenStructure needs someone with push access there.
+3. **A block of numbers for the dialogue:** answered, claim 5400-5499 (the owner, 2026-12-14). Pending [GutenStructure #152](https://github.com/TheIvoryDisaster/GutenStructure/pull/152).
 **Focus (the owner, 2026-12-14):** squad teaching first, polished as a single-player mod. The masters are a side part. No multiplayer
 work for now.
 
@@ -58,16 +57,15 @@ work for now.
 - Skills (as the skills screen names them): Weapon / Armour / Crossbow Smith, Engineer, Science, Robotics, Cooking, Farming, Labouring, Field Medic. Combat skills are
   left to Sparring and the Arena.
 - Sources: Work, Building, FirstAid. Gains from anything else pass untouched.
-- Teacher: any of the player's people (any squad, not only the learner's) within 15 m (150 units), idle, awake, not in a fight, at
-  least 10 levels ahead. The most skilled one teaches; ties go to the nearer, then the lower id (deterministic).
-- Boost: x1.5 at a 10-level gap rising to x1.75 at 40 (the owner, 2026-12-14: was x2.0; with a full bond the top is x2.0). Teaching stops 10 levels below the teacher (no teacher is found past
+- Teacher: any of the player's people (any squad, not only the learner's) within 15 m (150 units), idle, awake, not in a fight, more than
+  10 levels ahead. See [teacher selection](apprenticeship.md#squad-teaching) for ties.
+- Boost: about x1.5 just above a 10-level gap rising to x1.75 at 40 (the owner, 2026-12-14: was x2.0; with a full bond the top is x2.0). Teaching stops 10 levels below the teacher (no teacher is found past
   it). The gain's cap is not lowered: it shapes the game's curve (amount x ((cap - level) / cap)^2), so lowering it would shrink every
   gain (found 2026-12-14 in the engine's `CharacterStats.CoreGain`). Past the stop the learner trains normally.
 - Cost: the teacher's time. An idle teacher isn't working.
 
 **Feedback**
-- Notice when a lesson starts: "Hollin is teaching Kite Weapon Smith (to level 52)". Once per pair and skill per session.
-- Graduation (`TeachingRules.Graduated`): "Kite has learned all Hollin can teach." The payoff moment.
+- [Lesson and graduation notices](apprenticeship.md#squad-teaching) appear once per pair and trade per session.
 - Rare overhead lines from the teacher while teaching (`World.Bark`, Meitou 0.17+; built: every 3 game hours of teaching, 12 with TWR).
   Squadmates only; British voice. The lines, and the kenshi.wiki pages each was checked against (2026-12-14):
   - Any trade: "Slower. Get it right first; fast comes later." / "Eyes on the work, not on me." / "Not bad. Not good either. Again."
@@ -391,8 +389,8 @@ What each mod would change to use it:
    synthetic worlds with the real Meitou DLLs.
 3. **Notices, graduation, log lines.**
 4. **Settings** through Mod Settings: on/off, boost range, teacher range, levels ahead; **bonds** (built).
-5. **Release** (template CI, `meitou.json` floor 0.22.2 or whatever the template's pin needs).
-6. **Masters**: once the Part 2 questions are answered: records, placement, payment, API; then the API other mods read.
+5. **Release** (template CI, `meitou.json` floor 0.23.0).
+6. **Masters**: once the Part 2 questions are answered: records, placement and payment. The read-only API already exists.
 
 ## Open questions
 - How to tell idle (above). How often Work gains arrive (the filter must be cheap).

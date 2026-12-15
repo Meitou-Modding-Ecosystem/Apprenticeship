@@ -125,28 +125,28 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         Dictionary<PairKey, float> all;
         lock (_lock) (all, _hits) = (_hits, []);
         var hits = all.Keys.ToHashSet();
-        _lessons = all.Where(h => !_graduated.Contains(h.Key)).GroupBy(h => h.Key.Learner)
+        _lessons = all.GroupBy(h => h.Key.Learner)
             .ToDictionary(g => g.Key, g => g.MaxBy(h => h.Value) is var best ? (best.Key.Teacher, best.Value) : default);
 
         var rules = Rules;
         Summarise(world, log);
         Losses(world);
-        foreach (var pair in hits.Where(p => !_graduated.Contains(p)))
+        foreach (var pair in hits)
         {
             var (teacherName, learnerName, hours) = _today.GetValueOrDefault(pair, (Name(world, pair.Teacher), Name(world, pair.Learner), 0));
             _today[pair] = (teacherName, learnerName, hours + days * 24);
         }
 
-        foreach (var (teacher, learner) in hits.Where(p => !_graduated.Contains(p)).Select(p => (p.Teacher, p.Learner)).Distinct())
+        foreach (var (teacher, learner) in hits.Select(p => (p.Teacher, p.Learner)).Distinct())
             Bonds.Add(Lasting(world, teacher), Lasting(world, learner), days);
 
-        Talk(world, hits.Where(p => !_graduated.Contains(p)), days * 24);
-        Show(world, hits.Where(p => !_graduated.Contains(p)));
+        Talk(world, hits, days * 24);
+        Show(world, hits);
 
         foreach (var pair in hits.OrderBy(p => p.Learner.Slot).ThenBy(p => p.Skill))
         {
-            if (_graduated.Contains(pair)) continue;
-            _taught.Add(pair);
+            // A wider gap can restart lessons. Keep notices and graduation reports once per session.
+            if (!_graduated.Contains(pair)) _taught.Add(pair);
             twr?.Teaching(Lasting(world, pair.Teacher), Lasting(world, pair.Learner), Skills.Teachable(pair.Skill)!, seconds);
             if (_announced.Add(pair) && Level(world, pair.Teacher, pair.Skill) is { } t)
                 notice($"{Name(world, pair.Teacher)} is teaching {Name(world, pair.Learner)} {Skills.Trade(pair.Skill)}, up to level {TeachingRules.StopLevel(t, rules):0}.");

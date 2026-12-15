@@ -38,7 +38,7 @@ public sealed class ApprenticeshipSettings
     /// How far ahead a teacher must be, and how close to the teacher lessons stop (<see cref="TeachingSettings.MinGap"/> and
     /// <see cref="TeachingSettings.StopsBelow"/>).
     /// </summary>
-    [Setting("Levels ahead", Hint = "A teacher must be this many levels ahead, and lessons stop when the learner is this close.", Min = 5, Max = 30,
+    [Setting("Levels ahead", Hint = "A teacher must be more than this many levels ahead. Lessons stop once the gap closes to this many levels.", Min = 5, Max = 30,
         Step = 1, VisibleWhen = nameof(Teaching))]
     public int LevelsAhead { get; set; } = 10;
 
