@@ -18,7 +18,7 @@ One of the player's people at work in a trade learns faster while another of the
   log's play session: not working a machine, not in a bed or cage, not carried, and standing or wandering.
 - **Boost:** each gain is multiplied by x1.5 at a 10-level gap, rising to x1.75 at 40 or more. The gain's cap is left alone: it shapes the
   game's curve (amount x ((cap - level) / cap)^2), so lowering it would shrink the gain. Teaching stops 10 levels below the teacher; from
-  there the learner trains at the normal rate.
+  there the learner trains at the normal rate. If the gap widens again, lessons resume without repeating the notices.
 - **Bonds:** game time two of the player's people spend at lessons together (either one teaching, any trade) adds to the boost: up to
   +0.25 after 10 game days, rising evenly from none, so a full bond makes x1.75 into x2.0. Counted once per pair per snapshot while a
   boosted gain arrived, at most an hour a snapshot (a jump in the clock is not a lesson); kept by lasting id (`Bonds`) and saved with the
@@ -34,8 +34,7 @@ One of the player's people at work in a trade learns faster while another of the
 - **A loss:** when one of the player's people dies, each living one with at least a day at lessons together (a bond of a day or more,
   either one the teacher) gets the notice "Kite has lost Hollin, after 3 days at lessons together." Once, at the snapshot that sees the death.
 - **Daily log line** (the game log only): at the first snapshot of a new game day, "Lessons on day 12: Hollin taught Kite cooking for 2.4
-  hours; ..." for the day before, the time each pair and trade spent at lessons (counted as bonds count it); nothing on a day without
-  lessons.
+  hours; ..." for the day before, the time each pair and trade spent at lessons (counted as bonds count it); omits entries under three game minutes and skips empty days.
 
 ## Gain log (phase 1, a test build)
 

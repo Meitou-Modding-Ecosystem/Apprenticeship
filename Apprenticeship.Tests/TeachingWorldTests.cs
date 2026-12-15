@@ -169,6 +169,36 @@ public class TeachingWorldTests
     }
 
     [Fact]
+    public void A_wider_gap_restarts_lesson_tracking_without_repeating_notices()
+    {
+        WorldTwr.Calls.Clear();
+        var t = new Town(twr: new TwrLink(() => typeof(WorldTwr)));
+        var pupil = t.Put("Pupil", 30, at: Vector3.Zero);
+        var teacher = t.Put("Teacher", 50, at: new Vector3(50, 0, 0));
+        t.Settle();
+        t.Work(pupil);
+        t.Settle();
+        pupil[StatsEnumerated.Cooking] = 40;
+        t.Settle();
+        Assert.Equal(2, t.Notices.Count);
+        var before = t.Bond("Pupil", "Teacher");
+
+        teacher[StatsEnumerated.Cooking] = 60;
+        t.Settle();
+        t.Work(pupil);
+        t.PassHours(0.5);
+        t.Settle();
+        Assert.NotNull(t.Caption("Pupil"));
+        Assert.True(t.Bond("Pupil", "Teacher") > before);
+        Assert.StartsWith("teaching ", WorldTwr.Calls[^1]);
+
+        pupil[StatsEnumerated.Cooking] = 50;
+        t.Settle();
+        Assert.Equal(2, t.Notices.Count);
+        Assert.Single(WorldTwr.Calls, c => c.StartsWith("graduated", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void With_TWR_8_each_snapshot_reports_the_time_taught_and_graduation_once()
     {
         WorldTwr.Calls.Clear();
