@@ -1,5 +1,7 @@
 # Apprenticeship
 
+[Steam Workshop · 0.3.0 Beta](https://steamcommunity.com/sharedfiles/filedetails/?id=3856705467) · [Workshop build](https://github.com/Meitou-Modding-Ecosystem/Apprenticeship/releases/tag/apprenticeship-0.3.0-beta.f9a7669)
+
 A [MeitouClient](https://github.com/Meitou-Modding-Ecosystem/MeitouClient) code mod for Kenshi: squadmates teach each other
 the trades. Paid lessons with masters are still in design. Needs no other mod. GPL-3.0-or-later.
 
@@ -12,7 +14,7 @@ the trades. Paid lessons with masters are still in design. Needs no other mod. G
 - Agent rules for the engine pin, versions, CI and releases: [CLAUDE.md](CLAUDE.md) (same as `AGENTS.md`); step-by-step procedures:
   `.claude/skills/meitou-engine-release`.
 - Checking a built mod against the newest Meitou release (CI does it on every PR): [docs/refcheck.md](docs/refcheck.md).
-- Publishing the mod to the Steam Workshop for the first time, then on every release: [docs/steam-workshop.md](docs/steam-workshop.md).
+- [Workshop description (BBCode)](docs/workshop.md) and [manual SteamCMD updates](docs/steam-workshop.md).
 
 ## Numbers
 
