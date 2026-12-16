@@ -11,7 +11,7 @@ public sealed class ApprenticeshipSettings
     /// <summary>
     /// Squad teaching: a free squadmate well ahead in a trade, standing near, speeds up the gains of someone doing that work.
     /// </summary>
-    [Setting("Squad teaching", Hint = "Someone standing about near a squadmate at work, well ahead of them in that trade, teaches them: they learn faster.")]
+    [Setting("Squad teaching", Hint = "A teacher nearby gives the full bonus whilst idle, or half whilst working the same machine.")]
     public bool Teaching { get; set; } = true;
 
     /// <summary>
@@ -42,12 +42,29 @@ public sealed class ApprenticeshipSettings
         Step = 1, VisibleWhen = nameof(Teaching))]
     public int LevelsAhead { get; set; } = 10;
 
+    [Setting("Pupils per teacher", Hint = "The most a teacher can take at once. Set to 0 for no limit.",
+        Min = 0, Max = 20, Step = 1, VisibleWhen = nameof(Teaching))]
+    public int MaxPupils { get; set; } = 3;
+
+    public bool Limited => Teaching && MaxPupils > 0;
+
+    [Setting("Levels per pupil", Hint = "At 20, a teacher takes one pupil at first, two at level 40 and three at 60. Set to 0 for a fixed limit.",
+        Min = 0, Max = 100, Step = 1, VisibleWhen = nameof(Limited))]
+    public int LevelsPerPupil { get; set; } = 20;
+
+    [Setting("Share the bonus", Hint = "Divide the extra experience between the teacher’s pupils. Their usual experience stays the same.",
+        VisibleWhen = nameof(Teaching))]
+    public bool ShareBonus { get; set; }
+
     /// <summary>
     /// The rules' settings from these.
     /// </summary>
     public TeachingSettings Rules() => new()
     {
         Enabled = Teaching,
+        MaxPupils = MaxPupils,
+        LevelsPerPupil = LevelsPerPupil,
+        ShareBonus = ShareBonus,
         MinMultiplier = LowestBoost,
         MaxMultiplier = Math.Max(LowestBoost, TopBoost),
         Range = TeacherRange * 10f,

@@ -1,4 +1,7 @@
 using System.Numerics;
+using Meitou.Data.Gameplay.Ai;
+using Meitou.Simulation.Ai;
+using Meitou.Simulation.Movement;
 using Meitou.Data.Gameplay;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
@@ -30,7 +33,7 @@ public class TeachingWorldTests
     public void A_free_master_nearby_gives_a_beginner_the_full_boost()
     {
         var t = new Town();
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // 40 ahead: the full x1.75
         t.Settle();
 
@@ -44,7 +47,7 @@ public class TeachingWorldTests
     public void A_squad_animal_cannot_take_part_in_a_lesson(string animal)
     {
         var t = new Town();
-        var learner = t.Put("Learner", 10, at: Vector3.Zero);
+        var learner = t.Cook("Learner", 10, at: Vector3.Zero);
         t.Put("Teacher", 50, at: Vector3.UnitX);
         t.MakeAnimal(animal);
         t.Settle();
@@ -60,7 +63,7 @@ public class TeachingWorldTests
     public void A_more_skilled_animal_does_not_displace_a_squad_teacher()
     {
         var t = new Town();
-        var learner = t.Put("Learner", 10, at: Vector3.Zero);
+        var learner = t.Cook("Learner", 10, at: Vector3.Zero);
         t.Put("Animal", 80, at: Vector3.UnitX);
         t.MakeAnimal("Animal");
         t.Put("Teacher", 30, at: new Vector3(50, 0, 0));
@@ -80,7 +83,7 @@ public class TeachingWorldTests
     public void No_lesson_unless_a_free_teacher_of_ours_stands_near(float distance, bool operating, bool player, bool teaching)
     {
         var t = new Town(new ApprenticeshipSettings { Teaching = teaching });
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(distance, 0, 0), operating: operating, player: player);
         t.Settle();
 
@@ -91,7 +94,7 @@ public class TeachingWorldTests
     public void Gains_that_do_not_come_from_the_work_are_not_taught()
     {
         var t = new Town();
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Settle();
 
@@ -103,7 +106,7 @@ public class TeachingWorldTests
     public void A_lesson_is_announced_once_and_graduation_when_the_learner_reaches_the_stop()
     {
         var t = new Town();
-        var cook = t.Put("Kite", 30, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 30, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // stops at 40
         t.Settle();
 
@@ -139,7 +142,7 @@ public class TeachingWorldTests
         var id = $"test.tired.{stacks}";
         var tired = StandInTired(id);
         var t = new Town(kenzzz: new KenZzzLink(id));
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // x1.75 when fresh
         t.Apply(tired, "Hollin", stacks);
         t.Settle();
@@ -151,7 +154,7 @@ public class TeachingWorldTests
     public void Without_KenZzz_no_teacher_is_tired()
     {
         var t = new Town(kenzzz: new KenZzzLink("test.tired.never-registered"));
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Settle();
 
@@ -163,7 +166,7 @@ public class TeachingWorldTests
     {
         var tired = StandInTired("test.tired.prefer");
         var t = new Town(kenzzz: new KenZzzLink("test.tired.prefer"));
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // x1.75, but Spent: x1.19
         t.Put("Arla", 30, at: new Vector3(60, 0, 0));        // 20 ahead, fresh: x1.58
         t.Apply(tired, "Hollin", 3);
@@ -178,7 +181,7 @@ public class TeachingWorldTests
     public void A_modifier_on_the_teacher_does_not_move_what_they_can_teach()
     {
         var t = new Town();
-        var cook = t.Put("Kite", 45, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 45, at: Vector3.Zero);
         var hollin = t.Put("Hollin", 60, at: new Vector3(50, 0, 0));   // trained 60: teaches up to 50
         hollin.Modifiers.Set("test.tired", StatsEnumerated.Cooking, -18);  // reads 42: below the learner
         t.Settle();
@@ -192,7 +195,7 @@ public class TeachingWorldTests
     public void A_modifier_on_the_learner_does_not_graduate_them_early()
     {
         var t = new Town();
-        var cook = t.Put("Kite", 30, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 30, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));      // stops at 40
         t.Settle();
         t.Work(cook);
@@ -208,7 +211,7 @@ public class TeachingWorldTests
     {
         WorldTwr.Calls.Clear();
         var t = new Town(twr: new TwrLink(() => typeof(WorldTwr)));
-        var pupil = t.Put("Pupil", 30, at: Vector3.Zero);
+        var pupil = t.Cook("Pupil", 30, at: Vector3.Zero);
         var teacher = t.Put("Teacher", 50, at: new Vector3(50, 0, 0));
         t.Settle();
         t.Work(pupil);
@@ -238,7 +241,7 @@ public class TeachingWorldTests
     {
         WorldTwr.Calls.Clear();
         var t = new Town(twr: new TwrLink(() => typeof(WorldTwr)));
-        var cook = t.Put("Kite", 30, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 30, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Settle();
         Assert.Empty(WorldTwr.Calls);                         // no work yet, no teaching
@@ -304,7 +307,7 @@ public class TeachingWorldTests
     public void Time_at_lessons_builds_a_bond_between_the_two()
     {
         var t = new Town();
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Settle();
 
@@ -320,7 +323,7 @@ public class TeachingWorldTests
     public void No_lesson_no_bond_and_a_jump_in_the_clock_counts_an_hour_at_most()
     {
         var t = new Town();
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Settle();
 
@@ -342,7 +345,7 @@ public class TeachingWorldTests
     public void A_saved_bond_adds_to_the_boost(double days, float times)
     {
         var t = new Town();
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Load(("Kite", "Hollin", days));
         t.Settle();
@@ -354,7 +357,7 @@ public class TeachingWorldTests
     public void A_bond_survives_a_save_and_a_load()
     {
         var t = new Town();
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Load(("Kite", "Hollin", 3));
         t.Settle();
@@ -371,7 +374,7 @@ public class TeachingWorldTests
     public void A_taught_learner_has_a_work_bars_caption_and_no_one_else_does()
     {
         var t = new Town();
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Settle();
         Assert.Null(t.Caption("Kite"));
@@ -392,7 +395,7 @@ public class TeachingWorldTests
     public void The_sliders_change_who_teaches_and_how_much(int range, int levelsAhead, float times)
     {
         var t = new Town(new ApprenticeshipSettings { TeacherRange = range, LevelsAhead = levelsAhead });
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Settle();
 
@@ -403,7 +406,7 @@ public class TeachingWorldTests
     public void Lessons_stop_as_close_to_the_teacher_as_the_levels_ahead_setting()
     {
         var t = new Town(new ApprenticeshipSettings { LevelsAhead = 30 });
-        var cook = t.Put("Kite", 25, at: Vector3.Zero);       // 25 behind: not far enough for 30
+        var cook = t.Cook("Kite", 25, at: Vector3.Zero);       // 25 behind: not far enough for 30
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Settle();
 
@@ -414,7 +417,7 @@ public class TeachingWorldTests
     public void A_new_game_day_logs_the_hours_each_pair_spent_at_lessons()
     {
         var t = new Town();
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Settle();
         t.PassHours(24 - t.Hour - 4);                         // 20:00 or so
@@ -447,7 +450,7 @@ public class TeachingWorldTests
     public void A_death_after_time_at_lessons_together_is_told(double days, string? expected)
     {
         var t = new Town();
-        t.Put("Kite", 10, at: Vector3.Zero);
+        t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Load(("Kite", "Hollin", days));
         t.Settle();
@@ -475,7 +478,7 @@ public class TeachingWorldTests
     public void A_teacher_says_a_line_every_three_hours_of_teaching()
     {
         var t = new Town();
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Settle();
 
@@ -492,7 +495,7 @@ public class TeachingWorldTests
     public void No_lesson_no_line_and_the_setting_silences_them()
     {
         var t = new Town();
-        t.Put("Kite", 10, at: Vector3.Zero);
+        t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Settle();
         for (int h = 0; h < 6; h++)
@@ -503,7 +506,7 @@ public class TeachingWorldTests
         Assert.Empty(t.Said);
 
         var quiet = new Town(new ApprenticeshipSettings { TeachersSpeak = false });
-        var cook = quiet.Put("Kite", 10, at: Vector3.Zero);
+        var cook = quiet.Cook("Kite", 10, at: Vector3.Zero);
         quiet.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         quiet.Settle();
         Teach(quiet, cook, 6);
@@ -514,7 +517,7 @@ public class TeachingWorldTests
     public void With_TWR_loaded_lines_come_four_times_as_rarely()
     {
         var t = new Town(twr: new TwrLink(() => typeof(WorldTwr)));
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Settle();
 
@@ -530,7 +533,7 @@ public class TeachingWorldTests
     public void Someone_in_an_independent_squad_neither_teaches_nor_learns(string townsfolk)
     {
         var t = new Town();
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Independent(townsfolk);
         t.Settle();
@@ -544,7 +547,7 @@ public class TeachingWorldTests
     public void A_squad_on_autonomy_still_teaches_as_with_TWRs_squad_roles()
     {
         var t = new Town();
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Autonomous("Kite", "Hollin");
         t.Settle();
@@ -558,7 +561,7 @@ public class TeachingWorldTests
     public void A_slave_the_squad_owns_neither_teaches_nor_learns_but_another_factions_slave_does()
     {
         var t = new Town();
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Enslave("Kite");
         t.Settle();
@@ -573,7 +576,7 @@ public class TeachingWorldTests
     public void A_teacher_turns_to_the_learner_and_shows_them_the_work()
     {
         var t = new Town();
-        var cook = t.Put("Kite", 10, at: Vector3.Zero);
+        var cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Operate("Kite", "cooking stove");
         t.Settle();
@@ -599,7 +602,7 @@ public class TeachingWorldTests
     public void The_setting_stops_demonstrations_and_work_without_a_clip_only_turns_the_teacher()
     {
         var quiet = new Town(new ApprenticeshipSettings { TeachersDemonstrate = false });
-        var cook = quiet.Put("Kite", 10, at: Vector3.Zero);
+        var cook = quiet.Cook("Kite", 10, at: Vector3.Zero);
         quiet.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         quiet.Operate("Kite", "cooking stove");
         quiet.Settle();
@@ -609,13 +612,137 @@ public class TeachingWorldTests
         Assert.Equal(0, quiet.Yaw("Hollin"));
 
         var t = new Town();
-        cook = t.Put("Kite", 10, at: Vector3.Zero);
+        cook = t.Cook("Kite", 10, at: Vector3.Zero);
         t.Put("Hollin", 50, at: new Vector3(50, 0, 0));
         t.Settle();
         t.Work(cook);
         t.Settle();
         Assert.Null(t.Clip("Hollin"));
         Assert.Equal(-MathF.PI / 2, t.Yaw("Hollin"), 3);
+    }
+
+    [Theory]
+    [InlineData(35, 1)]
+    [InlineData(39.99f, 1)]
+    [InlineData(40, 2)]
+    [InlineData(60, 3)]
+    [InlineData(100, 3)]
+    public void Class_size_uses_whole_tiers(float level, int expected) =>
+        Assert.Equal(expected, TeachingRules.Capacity(level, new ApprenticeshipSettings().Rules()));
+
+    [Fact]
+    public void A_full_class_leaves_the_next_pupil_to_another_teacher_regardless_of_gain_order()
+    {
+        var t = new Town();
+        t.Put("First", 50, Vector3.Zero);
+        t.Put("Second", 35, Vector3.One);
+        t.Put("Bystander", 10, Vector3.Zero);
+        var a = t.Cook("A", 10, Vector3.Zero);
+        var b = t.Cook("B", 10, Vector3.Zero);
+        var c = t.Cook("C", 10, Vector3.Zero);
+        t.Settle();
+        t.Work(c);
+        t.Work(b);
+        t.Work(a);
+        t.Settle();
+        Assert.Contains("First", t.Caption("A"));
+        Assert.Contains("First", t.Caption("B"));
+        Assert.Contains("Second", t.Caption("C"));
+    }
+
+    [Theory]
+    [InlineData(1, 0, false, 1.75f, 1f)]
+    [InlineData(2, 0, true, 1.375f, 1.375f)]
+    [InlineData(0, 100, false, 1.75f, 1.75f)]
+    public void Fixed_unlimited_and_shared_classes(int max, int tier, bool share, float first, float second)
+    {
+        var t = new Town(new() { MaxPupils = max, LevelsPerPupil = tier, ShareBonus = share });
+        t.Put("Teacher", 50, Vector3.One);
+        var a = t.Cook("A", 10, Vector3.Zero);
+        var b = t.Cook("B", 10, Vector3.Zero);
+        t.Settle();
+        Assert.Equal(second * Alone(), t.Work(b), 4);
+        Assert.Equal(first * Alone(), t.Work(a), 4);
+        t.Stop("A");
+        t.Settle();
+        Assert.Equal(1.75f * Alone(), t.Work(b), 4);
+    }
+
+    [Theory]
+    [InlineData("stove1", 1.375f)]
+    [InlineData("stove2", 1f)]
+    [InlineData("", 1f)]
+    public void Only_sharing_the_actual_machine_gives_half_the_bonus(string site, float expected)
+    {
+        var t = new Town();
+        t.Cook("Teacher", 50, Vector3.One);
+        var a = t.Cook("A", 10, Vector3.Zero);
+        t.Machine("Teacher", site);
+        t.Machine("A", "stove1");
+        t.Settle();
+        Assert.Equal(expected * Alone(), t.Work(a), 4);
+        t.Settle();
+        Assert.Null(t.Clip("Teacher"));
+        Assert.Equal(0, t.Yaw("Teacher"));
+    }
+
+    [Theory]
+    [InlineData(null, 1.75f)]
+    [InlineData("site", 1.375f)]
+    [InlineData("other", 1f)]
+    public void Paid_work_matches_the_job_site_skill_and_pay_tick(string? teacherSite, float expected)
+    {
+        var t = new Town();
+        if (teacherSite == null) t.Put("Teacher", 50, Vector3.One);
+        else
+        {
+            t.Cook("Teacher", 50, Vector3.One);
+            t.Paid("Teacher", teacherSite);
+        }
+        var paid = t.Cook("A", 10, Vector3.Zero);
+        t.Paid("A", "site");
+        t.Settle();
+        Assert.Equal(1, t.Other("A", StatsEnumerated.Cooking, 31));
+        Assert.Equal(1, t.Other("A", StatsEnumerated.Labouring, 40));
+        Assert.Equal(expected * Alone(), t.Pay(paid), 4);
+    }
+
+    [Fact]
+    public void A_mod_sending_only_work_experience_gets_a_place_on_the_next_snapshot()
+    {
+        var t = new Town();
+        t.Put("Teacher", 50, Vector3.One);
+        var a = t.Put("A", 10, Vector3.Zero);
+        t.Settle();
+        Assert.Equal(Alone(), t.Work(a), 4);
+        t.Settle();
+        Assert.Equal(1.75f * Alone(), t.Work(a), 4);
+    }
+
+    [Fact]
+    public void A_worker_with_no_shared_site_cannot_teach_and_settings_apply_live()
+    {
+        var settings = new ApprenticeshipSettings { MaxPupils = 1 };
+        var t = new Town(settings);
+        var a = t.Cook("A", 10, Vector3.Zero);
+        t.Cook("Worker", 60, Vector3.One);
+        t.Settle();
+        Assert.Equal(Alone(), t.Work(a), 4);
+        t.Put("Teacher", 50, Vector3.UnitY);
+        var b = t.Cook("B", 10, Vector3.One);
+        t.Settle();
+        Assert.Equal(Alone(), t.Work(b), 4);
+        settings.MaxPupils = 0;
+        settings.ShareBonus = true;
+        t.Settle();
+        Assert.Equal(1.375f * Alone(), t.Work(b), 4);
+    }
+
+    [Fact]
+    public void Sharing_and_working_together_cut_only_the_extra_after_bonds_and_fatigue()
+    {
+        var s = new TeachingSettings { ShareBonus = true };
+        Assert.Equal(1.125f, TeachingRules.LessonRate(40, 10, 2, true, 2, s));
     }
 
     sealed class Town
@@ -726,13 +853,56 @@ public class TeachingWorldTests
         /// <summary>
         /// Runs past the next snapshot.
         /// </summary>
-        public void Settle() => _world.RunTicks(TeachingSystem.Refresh + 1);
+        public void Settle()
+        {
+            for (int i = 0; i <= TeachingSystem.Refresh; i++)
+            {
+                foreach (string name in _cooks) Cold(name).UseSkill(StatsEnumerated.Cooking, Tick);
+                _world.RunTicks(1);
+            }
+        }
+
+        readonly HashSet<string> _cooks = [];
+
+        public CharacterStats Cook(string name, float cooking, Vector3 at)
+        {
+            _cooks.Add(name);
+            return Put(name, cooking, at);
+        }
+
+        public void Stop(string name) => _cooks.Remove(name);
+
+        public void Machine(string name, string site)
+        {
+            Operate(name, "stove");
+            Cold(name).OperateSite = site;
+        }
+
+        public void Paid(string name, string site)
+        {
+            Cold(name).Running = new RunningTask(CharacterTask.Idle, (TaskType)4290, TaskSource.Job, 0, default, site, Tick);
+            Cold(name).ActionClip = "work";
+        }
+
+        public float Pay(CharacterStats stats)
+        {
+            while (Tick % 10 != 0) _world.RunTicks(1);
+            Cold("A").UseSkill(StatsEnumerated.Cooking, Tick);
+            float before = stats[StatsEnumerated.Cooking];
+            Xp.Continuous(stats, Race, StatsEnumerated.Cooking, 1, 1);
+            return stats[StatsEnumerated.Cooking] - before;
+        }
+
+        public float Other(string name, StatsEnumerated skill, long tick) =>
+            System.Gain(_world, new ExperienceGain(tick, _ids[name], skill, 1, ExperienceSource.Other) { Level = 10 });
 
         /// <summary>
         /// One second of cooking at the stove: the level it adds.
         /// </summary>
         public float Work(CharacterStats stats)
         {
+            foreach (string name in _cooks)
+                if (Cold(name).Stats == stats) Cold(name).UseSkill(StatsEnumerated.Cooking, Tick);
             float before = stats[StatsEnumerated.Cooking];
             Xp.Continuous(stats, Race, StatsEnumerated.Cooking, 1, 1, ExperienceSource.Work);
             return stats[StatsEnumerated.Cooking] - before;

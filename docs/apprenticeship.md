@@ -8,15 +8,21 @@ One of the player's people at work in a trade learns faster while another of the
 
 - **Trades:** weapon, armour and crossbow smithing, engineering, science, robotics, cooking, farming, labouring, field medicine. Fighting skills are
   left to sparring and the arena.
-- **Gains taught:** only those from doing the work (engine sources `Work`, `Building`, `FirstAid`); any other gain passes untouched.
+- **Gains taught:** `Work`, `Building` and `FirstAid`. [Work For Cats](https://steamcommunity.com/sharedfiles/filedetails/?id=3844431159)
+  sends `Other`. Count that only for the active paid job (row 4290, standing at a site with a work clip), its recently used skill and
+  its ten-tick pay schedule. An unrelated unsourced gain for that same skill on the same tick is indistinguishable.
 - **Who:** the player's people in squads the player leads (`Availability.Squadmate`). Squad animals (as identified by
   `CharacterFacts.Animal`) neither teach nor learn. Also excluded are people in an independent squad another
   mod runs as people of its own (Fiefdom's townsfolk, guards and lent squads) and slaves owned by their own faction
   (SlaverMod Port). A squadmate enslaved by another faction still counts. Excluded characters get no loss notices. A squad switched to autonomy but not independent (TWR's squad roles)
   still counts: the player still leads it.
-- **Teacher:** any of them (any squad) within 15 m (150 world units) who is idle, awake and not fighting, and more than 10
-  levels ahead. Levels are the trained ones (`CharacterStats.Stored`): injuries, drugs and other mods' effects don't move them. The largest boost wins, including bonds and fatigue. Ties go by higher skill, then shorter distance, then lower slot. **Idle** is provisional (`Availability`) until the gain
-  log's play session: not working a machine, not in a bed or cage, not carried, and standing or wandering.
+- **Teacher:** any of them (any squad) within 15 m (150 world units) who is awake and not fighting, and more than 10
+  levels ahead. Levels are the trained ones (`CharacterStats.Stored`): injuries, drugs and other mods' effects don't move them. Each worker gets the best available offer when assigned. Ties go by higher skill, then shorter distance, then lower slot.
+- **Activity:** standing idle or wandering gives the full bonus. Working the same skill at the same machine gives half the extra
+  (x1.75 becomes x1.375), without turning or demonstrating. Other work gives nothing. Matching machine types or clips do not count.
+- **Groups:** once a second, assign workers in character slot order. Each teacher has one group across trades. The incoming pupil’s
+  trade determines how many places the teacher can offer. At capacity, try the next teacher. With sharing on, divide each bonus by
+  the final group size. Only boosted gains count toward bonds, notices and captions.
 - **Boost:** each gain is multiplied by about x1.5 just above a 10-level gap, rising to x1.75 at 40 or more. The gain's cap is left alone: it shapes the
   game's curve (amount x ((cap - level) / cap)^2), so lowering it would shrink the gain. Teaching stops 10 levels below the teacher; from
   there the learner trains at the normal rate. If the gap widens again, lessons resume without repeating the notices.
@@ -28,8 +34,9 @@ One of the player's people at work in a trade learns faster while another of the
   (3 stacks) a quarter: x1.75 becomes x1.375 or x1.19. Drowsy (1 stack) changes nothing. The teacher giving the most is chosen, so a fresh
   squadmate a little less skilled may teach in place of a spent one. Read by the effect's id (`kenzzz.tired`, `KenZzzLink`); without
   KenZzz no one is tired.
-- **How:** once a second (30 ticks) the serial step works out, for each of the player's people, who stands near and whether they are free
-  (`TeachingSystem`); the experience filter reads only that snapshot, from any thread.
+- **Timing:** the serial step checks the active skill every 30 ticks. For mods that only send work XP, it uses the most recent
+  trade from the last interval. Work that ends before the first matching snapshot can miss the bonus. The filter never assigns
+  places in gain order.
 - **Notices** (the interface's notice line, and the game log): "Hollin is teaching Kite cooking, up to level 40." once per teacher, learner
   and trade each session; "Kite has learned all the cooking Hollin can teach." when the learner reaches the stop level.
 - **A loss:** when one of the player's people dies, each living one with at least a day at lessons together (a bond of a day or more,
@@ -132,6 +139,10 @@ Settings screen, Mods page, Apprenticeship:
   ahead, before bonds. A top boost below the lowest counts as the lowest.
 - **Teacher range (m)** (15, 5 to 50): how near a teacher must stand.
 - **Levels ahead** (10, 5 to 30): how far ahead a teacher must be, and how close to the teacher lessons stop.
+- **Pupils per teacher** (3, 0 to 20): 0 removes both limits and hides the tier slider.
+- **Levels per pupil** (20, 0 to 100): divide trained level by this value and round down, with at least one place.
+  By default, a teacher takes one pupil below 40, two from 40 and three from 60. Set 0 for a fixed class size.
+- **Share the bonus** (off): divide the extra XP after bonds, fatigue and machine work. Two pupils splitting x1.75 each get x1.375.
 - **Lesson notices** (on, shown while teaching is on): the notices above; they still go to the game log when off.
 - **Teachers speak** (on, shown while teaching is on): the teacher lines above.
 - **Teachers demonstrate** (on, shown while teaching is on): the demonstrations above.

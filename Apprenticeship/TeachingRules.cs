@@ -9,13 +9,16 @@ public enum GainSource { Work, Building, FirstAid, Other }
 /// <summary>One squadmate as the teacher lookup sees them: an id the engine side understands, their level in the skill being
 /// gained, how far they stand from the learner (world units), whether they are free to teach, and how tired (KenZzz's Tired stacks, 0 to 3;
 /// 0 without KenZzz).</summary>
-public readonly record struct Candidate(int Id, float Level, float Distance, bool Idle, bool Awake, bool InCombat, int Tired = 0);
+public readonly record struct Candidate(int Id, float Level, float Distance, bool Idle, bool Awake, bool InCombat, int Tired = 0, bool SameMachine = false, int Pupils = 0);
 
 /// <summary>What a lesson does to one gain: the multiplier, and the level at which the teacher has nothing more to teach.</summary>
 public readonly record struct Lesson(int Teacher, float Multiplier, float StopLevel);
 
 public sealed record TeachingSettings
 {
+    public int MaxPupils { get; init; } = 3;
+    public int LevelsPerPupil { get; init; } = 20;
+    public bool ShareBonus { get; init; }
     public bool Enabled { get; init; } = true;
     /// <summary>The teacher must be at least this many levels above the learner for a lesson to start.</summary>
     public float MinGap { get; init; } = 10;
@@ -67,10 +70,21 @@ public static class TeachingRules
         return 1 + (multiplier - 1) * (1 - cut);
     }
 
+    public static int Capacity(float level, TeachingSettings s) =>
+        s.MaxPupils <= 0 ? int.MaxValue : s.LevelsPerPupil <= 0 ? s.MaxPupils :
+        Math.Clamp((int)(level / s.LevelsPerPupil), 1, s.MaxPupils);
+
+    // Only the extra experience is shared or reduced. Base experience always counts in full.
+    public static float LessonRate(float gap, float bond, int tired, bool sameMachine, int pupils, TeachingSettings s)
+    {
+        float extra = Tired(Multiplier(gap, bond, s), tired, s) - 1;
+        return 1 + extra * (sameMachine ? 0.5f : 1) / (s.ShareBonus ? Math.Max(1, pupils) : 1);
+    }
+
     /// <summary>The level teaching stops at for a teacher of this level.</summary>
     public static float StopLevel(float teacherLevel, TeachingSettings s) => teacherLevel - s.StopsBelow;
 
-    /// <summary>Who teaches this gain, if anyone: of the candidates in range who are idle, awake, out of a fight and far enough ahead, the
+    /// <summary>Who teaches this gain, if anyone: of the candidates in range who are idle or working together, awake, out of a fight and far enough ahead, the
     /// one giving the most (a tired teacher gives less, <see cref="Tired"/>), then the most skilled, the nearer, the lower id (so the choice
     /// never depends on list order).</summary>
     public static Lesson? Find(string skill, GainSource source, float learnerLevel, IEnumerable<Candidate> candidates,
@@ -81,9 +95,11 @@ public static class TeachingRules
         float bestGives = 0;
         foreach (var c in candidates)
         {
-            if (!c.Idle || !c.Awake || c.InCombat || c.Distance > s.Range) continue;
+            if (!c.Idle && !(source == GainSource.Work && c.SameMachine)) continue;
+            if (c.Pupils >= Capacity(c.Level, s)) continue;
+            if (!c.Awake || c.InCombat || c.Distance > s.Range) continue;
             if (c.Level - learnerLevel < s.MinGap || learnerLevel >= StopLevel(c.Level, s)) continue;
-            float gives = Tired(Multiplier(c.Level - learnerLevel, bondDays(c.Id), s), c.Tired, s);
+            float gives = LessonRate(c.Level - learnerLevel, bondDays(c.Id), c.Tired, c.SameMachine, c.Pupils + 1, s);
             if (best is not { } b || gives > bestGives || (gives == bestGives && (c.Level > b.Level || (c.Level == b.Level &&
                 (c.Distance < b.Distance || (c.Distance == b.Distance && c.Id < b.Id))))))
                 (best, bestGives) = (c, gives);
