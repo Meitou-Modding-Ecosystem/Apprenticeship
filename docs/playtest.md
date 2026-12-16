@@ -28,7 +28,7 @@ them Teacher, Near, Far and Patient below. Then in F10 > Characters (Edit charac
   Materials.
 - **Don't** use Gigachad mode or Max skills: they set every skill, and the test needs these exact levels.
 - Move instantly (F10 > Cheats) is fine for getting people into place.
-- Teaching needs the teacher **idle**: standing or wandering, not working a machine, not in a bed, not carried, not fighting. Within 15 m
+- For the full bonus, keep the teacher **idle**: standing or wandering, not working a machine, not in a bed, not carried, not fighting. Within 15 m
   of the learner. Leave Teacher standing with no job.
 
 ## Checks
@@ -42,7 +42,7 @@ them Teacher, Near, Far and Patient below. Then in F10 > Characters (Edit charac
    - [ ] Near's work bar says "(taught by Teacher, x1.75)" or similar. It goes away when the lesson stops.
 4. **Building.** Place any building that takes Building Materials. Near builds it with Teacher standing nearby.
    - [ ] Notice: "Teacher is teaching Near engineering, up to level 40."
-5. **A busy teacher doesn't teach.** Give Teacher a job (building, a machine) while Far works on the same thing.
+5. **Unrelated work.** Have Teacher build or run another machine while Far works.
    - [ ] No lesson notice for Far, and no Work Bars caption.
 6. **Teacher lines.** Keep a lesson going for 3 game hours without TWR (watch the clock; play at top speed).
    - [ ] Teacher says a line over their head about the trade, roughly every 3 game hours of teaching.
@@ -66,6 +66,13 @@ them Teacher, Near, Far and Patient below. Then in F10 > Characters (Edit charac
 
 ## Longer checks (optional)
 
+- **Group size.** Put four level 10 workers in range of one idle teacher. At 35, 40 and 60, check one, two and three
+  workers get bonuses. Stop a pupil and check the next worker takes the place. Try 0 for unlimited and a fixed limit of two.
+- **Sharing.** With two pupils and a fresh level 50 teacher, turn sharing on. Each level 10 pupil should get x1.375.
+- **Same machine.** Turn sharing off. Work one machine together, then separate machines of the same kind. Expect x1.375,
+  then normal XP. The teacher should keep working without turning.
+- **Work For Cats.** Compare a paid worker alone and with an idle teacher. Check the skill gains and unchanged pay.
+  Give the teacher a different paid station and check the bonus stops. Repeat with the mod removed using normal work.
 - **Squad animals.** Give an idle squad animal higher Cooking than the cook and the teacher. With only the animal nearby,
   check that the cook gets no lesson. Bring the eligible teacher back and check that the notice names the teacher.
 

@@ -1,3 +1,5 @@
+using Meitou.Data.Gameplay.Ai;
+using Meitou.Simulation.Ai;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Carrying;
@@ -17,8 +19,22 @@ public static class Availability
     /// Read in the serial step only.
     /// </summary>
     public static bool Idle(CharacterCold cold, in CharacterHot hot) =>
-        !cold.Operating && cold.InSomething == HeldState.None && cold.CarriedBy.IsNone
+        !cold.Operating && cold.ActionClip is null && cold.Running is not { Source: TaskSource.Job, Task: CharacterTask.Idle }
+        && cold.InSomething == HeldState.None && cold.CarriedBy.IsNone
         && (CharacterTask)hot.Task is CharacterTask.Idle or CharacterTask.Wander;
+
+    // Work For Cats (Workshop 3844431159) runs an idle job at a site and calls UseSkill
+    // followed by unsourced continuous XP every ten ticks. A queued job alone is not work.
+    public const int PaidInterval = 10;
+
+    public static string? PaidSite(CharacterCold cold, in CharacterHot hot, long tick) =>
+        (CharacterTask)hot.Task == CharacterTask.Idle && cold.ActionClip != null &&
+        cold.Running is { Row: (TaskType)4290, Source: TaskSource.Job, Task: CharacterTask.Idle } job &&
+        cold.SkillInUseTick >= tick - PaidInterval ? job.Site : null;
+
+    public static string? Machine(CharacterCold cold, string? paidSite) =>
+        cold.InSomething != HeldState.None || !cold.CarriedBy.IsNone ? null :
+        cold.Operating ? cold.OperateSite : paidSite;
 
     /// <summary>
     /// Awake: neither asleep nor down (knocked out, playing dead, ragdolled, carried). Read in the serial step only.

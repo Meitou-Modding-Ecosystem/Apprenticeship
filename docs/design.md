@@ -56,13 +56,13 @@ work for now.
 **Rule** (`TeachingRules.Find`, defaults in `TeachingSettings`):
 - Skills (as the skills screen names them): Weapon / Armour / Crossbow Smith, Engineer, Science, Robotics, Cooking, Farming, Labouring, Field Medic. Combat skills are
   left to Sparring and the Arena.
-- Sources: Work, Building, FirstAid. Gains from anything else pass untouched.
-- Teacher: any of the player's people (any squad, not only the learner's) within 15 m (150 units), idle, awake, not in a fight, more than
+- Sources: Work, Building, FirstAid and the paid work described in [squad teaching](apprenticeship.md#squad-teaching).
+- Teacher: any of the player's people (any squad, not only the learner's) within 15 m (150 units), idle or working the same machine, awake, not in a fight, more than
   10 levels ahead. See [teacher selection](apprenticeship.md#squad-teaching) for ties.
 - Boost: about x1.5 just above a 10-level gap rising to x1.75 at 40 (the owner, 2026-12-14: was x2.0; with a full bond the top is x2.0). Teaching stops 10 levels below the teacher (no teacher is found past
   it). The gain's cap is not lowered: it shapes the game's curve (amount x ((cap - level) / cap)^2), so lowering it would shrink every
   gain (found 2026-12-14 in the engine's `CharacterStats.CoreGain`). Past the stop the learner trains normally.
-- Cost: the teacher's time. An idle teacher isn't working.
+- An idle teacher gives the full bonus. A teacher at the same machine gives half. See [class sizes](apprenticeship.md#settings).
 
 **Feedback**
 - [Lesson and graduation notices](apprenticeship.md#squad-teaching) appear once per pair and trade per session.

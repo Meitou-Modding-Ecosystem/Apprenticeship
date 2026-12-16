@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.3.0",
+    "lines": [
+      "Teachers take one pupil at first, two at level 40 and three at 60.",
+      "You can change the limits or share the bonus between pupils.",
+      "Work the same machine together for half the usual teaching bonus.",
+      "Paid work with Work For Cats can now count towards lessons."
+    ]
+  },
+  {
     "version": "0.2.1",
     "lines": [
       "Animals in your squad no longer teach or take part in lessons."

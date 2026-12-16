@@ -9,8 +9,7 @@ namespace Apprenticeship;
 
 /// <summary>
 /// Squad teaching (docs/apprenticeship.md "Squad teaching"): once a second the serial step works out, for each of the player's people, who
-/// could teach them (<see cref="Availability"/>, distance, levels); the experience filter then asks <see cref="TeachingRules.Find"/> for each
-/// gain from that snapshot only, and multiplies the gain. Lessons start and end with a notice. With The Wasteland Remembers 8+ loaded, each
+/// teaches them (<see cref="TeachingRules.Find"/>). The experience filter applies the resulting class size and bonus to each gain. Lessons start and end with a notice. With The Wasteland Remembers 8+ loaded, each
 /// snapshot also reports the time each pair taught, and each graduation (<see cref="TwrLink"/>). Game time at lessons builds each pair's
 /// bond (<see cref="Bonds"/>), saved with the game.
 /// </summary>
@@ -34,11 +33,11 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     /// </summary>
     public const int Refresh = 30;
 
-    /// <summary>
-    /// The people who might teach one learner (in slot order) and, for each taught skill (<see cref="Skills.Taught"/>), them as the rules
-    /// see them. <see cref="Candidate.Id"/> is the place in <see cref="Teachers"/>.
-    /// </summary>
-    sealed record Learner(CharacterId[] Teachers, Candidate[][] BySkill, float[] BondDays);
+    sealed record Person(CharacterId Id, Vector3 At, bool Idle, bool Awake, bool InCombat, int Tired,
+        CharacterStats Stats, ulong Lasting, StatsEnumerated Skill, string? Site, bool Paid);
+
+    sealed record Learner(CharacterId Teacher, StatsEnumerated Skill, bool Paid, float Level, float Bond,
+        int Tired, bool SameMachine, int Pupils);
 
     readonly KenZzzLink _kenzzz = kenzzz ?? new KenZzzLink();
 
@@ -89,23 +88,37 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     /// </summary>
     TeachingSettings Rules => settings.Rules();
 
-    /// <summary>
-    /// The gain, multiplied when a free teacher stands near. Any thread: reads only the snapshot.
-    /// </summary>
+    // Work gains from mods that do not call UseSkill also establish demand for the next snapshot.
+    Dictionary<CharacterId, (long Tick, StatsEnumerated Skill)> _work = [];
+
     public float Gain(World world, in ExperienceGain gain)
     {
-        if (!settings.Teaching || Skills.Index(gain.Skill) is var i && i < 0) return gain.Amount;
-        if (!_learners.TryGetValue(gain.Character, out var learner)) return gain.Amount;
+        if (!settings.Teaching || gain.Amount <= 0 || Skills.Index(gain.Skill) < 0) return gain.Amount;
+        var source = Skills.Source(gain.Source);
+        if (TeachingRules.Taught(source))
+        {
+            lock (_lock)
+            {
+                if (!_work.TryGetValue(gain.Character, out var last) || gain.Tick > last.Tick ||
+                    (gain.Tick == last.Tick && gain.Skill < last.Skill))
+                    _work[gain.Character] = (gain.Tick, gain.Skill);
+            }
+        }
+        if (!_learners.TryGetValue(gain.Character, out var l) || gain.Skill != l.Skill) return gain.Amount;
+        if (gain.Source == ExperienceSource.Other && l.Paid && gain.Tick % Availability.PaidInterval == 0)
+            source = GainSource.Work;
+        if (!TeachingRules.Taught(source) || (l.SameMachine && source != GainSource.Work)) return gain.Amount;
 
-        var lesson = TeachingRules.Find(Skills.Teachable(gain.Skill)!, Skills.Source(gain.Source), gain.Level, learner.BySkill[i], k => learner.BondDays[k], Rules);
-        if (lesson is not { } l) return gain.Amount;
-
+        var rules = Rules;
+        float gap = l.Level - gain.Level;
+        if (gap < rules.MinGap || TeachingRules.Graduated(gain.Level, l.Level, rules)) return gain.Amount;
+        float multiplier = TeachingRules.LessonRate(gap, l.Bond, l.Tired, l.SameMachine, l.Pupils, rules);
         lock (_lock)
         {
-            var key = (learner.Teachers[l.Teacher], gain.Character, gain.Skill);
-            _hits[key] = Math.Max(_hits.GetValueOrDefault(key), l.Multiplier);
+            var key = (l.Teacher, gain.Character, gain.Skill);
+            _hits[key] = Math.Max(_hits.GetValueOrDefault(key), multiplier);
         }
-        return TeachingRules.Apply(gain.Amount, l);
+        return gain.Amount * multiplier;
     }
 
     /// <summary>
@@ -123,7 +136,12 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         _lastHours = world.GameHours;
 
         Dictionary<PairKey, float> all;
-        lock (_lock) (all, _hits) = (_hits, []);
+        Dictionary<CharacterId, (long Tick, StatsEnumerated Skill)> work;
+        lock (_lock)
+        {
+            (all, _hits) = (_hits, []);
+            (work, _work) = (_work, []);
+        }
         var hits = all.Keys.ToHashSet();
         _lessons = all.GroupBy(h => h.Key.Learner)
             .ToDictionary(g => g.Key, g => g.MaxBy(h => h.Value) is var best ? (best.Key.Teacher, best.Value) : default);
@@ -168,7 +186,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         }
 
         workBars?.Show(Caption);
-        _learners = settings.Teaching ? Snapshot(world, rules.Range, _kenzzz, Bonds) : [];
+        _learners = settings.Teaching ? Snapshot(world, rules, _kenzzz, Bonds, work) : [];
     }
 
     /// <summary>
@@ -185,7 +203,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
             since += hours;
             if (since >= every)
             {
-                FaceLearner(world, first);
+                if (Free(world, first.Teacher)) FaceLearner(world, first);
                 _say(world, first.Teacher, TeacherLines.Line(Skills.Teachable(first.Skill)!, said));
                 (since, said) = (0, said + 1);
             }
@@ -204,7 +222,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     /// </summary>
     void Show(World world, IEnumerable<PairKey> pairs)
     {
-        var firsts = settings.TeachersDemonstrate ? Firsts(pairs).ToDictionary(p => p.Teacher) : [];
+        var firsts = settings.TeachersDemonstrate ? Firsts(pairs).Where(p => Free(world, p.Teacher)).ToDictionary(p => p.Teacher) : [];
         foreach (var teacher in _shown.Keys.Where(t => !firsts.ContainsKey(t)).ToList())
         {
             if (_shown[teacher].Clip is { } clip && Cold(world, teacher) is { } cold) Demonstrations.Stop(cold, clip);
@@ -253,6 +271,10 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
             .Select(g => g.First());
 
     static long Ticks(World world, int seconds) => (long)Math.Ceiling(seconds / (double)world.TickSeconds);
+
+    static bool Free(World world, CharacterId who) =>
+        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { } cold &&
+        Availability.Idle(cold, world.Characters.Next[slot]);
 
     static CharacterCold? Cold(World world, CharacterId who) =>
         world.Characters.TryResolveNext(who, out int slot) ? world.Characters.Cold(slot) : null;
@@ -329,43 +351,57 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     /// </summary>
     public void Read(Stream stream) => Bonds.Read(stream);
 
-    /// <summary>
-    /// For each of the player's people alive, the others within <paramref name="range"/> as candidates, with their bonds.
-    /// </summary>
-    static Dictionary<CharacterId, Learner> Snapshot(World world, float range, KenZzzLink kenzzz, Bonds bonds)
+    // Reserve places in slot order in the serial step. Parallel gain order must never decide
+    // who gets a place or make the first pupil receive a larger share than the last.
+    static Dictionary<CharacterId, Learner> Snapshot(World world, TeachingSettings rules, KenZzzLink kenzzz, Bonds bonds,
+        Dictionary<CharacterId, (long Tick, StatsEnumerated Skill)> work)
     {
         var chars = world.Characters;
-        var people = new List<(CharacterId Id, Vector3 At, bool Idle, bool Awake, bool InCombat, int Tired, float[] Levels, ulong Lasting)>();
+        var people = new List<Person>();
         for (int slot = 0; slot < chars.Previous.Length; slot++)
         {
             ref readonly var hot = ref chars.Previous[slot];
             if (!hot.Alive || chars.Cold(slot) is not { Stats: { } stats } cold || !Availability.Squadmate(world, cold)) continue;
-
-            var levels = new float[Skills.Taught.Length];
-            for (int i = 0; i < levels.Length; i++) levels[i] = stats.Stored(Skills.Taught[i]);
-            people.Add((chars.IdOf(slot), hot.Position, Availability.Idle(cold, hot), Availability.Awake(world, slot, cold),
-                Availability.InCombat(cold), kenzzz.Tired(stats), levels,
-                bonds.Count == 0 ? 0 : Lasting(world, chars.IdOf(slot))));
+            var id = chars.IdOf(slot);
+            var paid = Availability.PaidSite(cold, hot, world.Tick);
+            bool active = cold.SkillInUseTick >= world.Tick - 1 || paid != null;
+            var skill = active ? cold.SkillInUse :
+                work.TryGetValue(id, out var last) && last.Tick > cold.SkillInUseTick ? last.Skill : StatsEnumerated.None;
+            bool idle = skill == StatsEnumerated.None && Availability.Idle(cold, hot);
+            people.Add(new(id, hot.Position, idle, Availability.Awake(world, slot, cold),
+                Availability.InCombat(cold), kenzzz.Tired(stats), stats, bonds.Count == 0 ? 0 : Lasting(world, id),
+                skill, Availability.Machine(cold, paid), paid is { Length: > 0 }));
         }
 
         var learners = new Dictionary<CharacterId, Learner>();
+        var counts = new Dictionary<CharacterId, int>();
+        var candidates = new List<Candidate>();
         foreach (var me in people)
         {
-            var near = people.Where(p => p.Id != me.Id && Vector3.Distance(p.At, me.At) <= range).ToArray();
-            if (near.Length == 0) continue;
-
-            var bySkill = new Candidate[Skills.Taught.Length][];
-            for (int i = 0; i < bySkill.Length; i++)
+            if (Skills.Teachable(me.Skill) is not { } trade) continue;
+            candidates.Clear();
+            for (int k = 0; k < people.Count; k++)
             {
-                bySkill[i] = new Candidate[near.Length];
-                for (int k = 0; k < near.Length; k++)
-                    bySkill[i][k] = new Candidate(k, near[k].Levels[i], Vector3.Distance(near[k].At, me.At), near[k].Idle, near[k].Awake, near[k].InCombat,
-                        near[k].Tired);
+                var p = people[k];
+                if (p.Id == me.Id) continue;
+                bool same = me.Site is { Length: > 0 } && me.Site == p.Site && p.Skill == me.Skill;
+                if (!p.Idle && !same) continue;
+                candidates.Add(new(k, p.Stats.Stored(me.Skill), Vector3.Distance(p.At, me.At), p.Idle,
+                    p.Awake, p.InCombat, p.Tired, same, counts.GetValueOrDefault(p.Id)));
             }
 
-            learners[me.Id] = new Learner(near.Select(p => p.Id).ToArray(), bySkill, near.Select(p => (float)bonds.Days(p.Lasting, me.Lasting)).ToArray());
+            float Bond(int k) => (float)bonds.Days(people[k].Lasting, me.Lasting);
+            if (TeachingRules.Find(trade, GainSource.Work, me.Stats.Stored(me.Skill), candidates, Bond, rules) is not { } lesson) continue;
+            int index = lesson.Teacher;
+            var teacher = people[index];
+            counts[teacher.Id] = counts.GetValueOrDefault(teacher.Id) + 1;
+            learners.Add(me.Id, new(teacher.Id, me.Skill, me.Paid, teacher.Stats.Stored(me.Skill),
+                Bond(index), teacher.Tired, !teacher.Idle, counts[teacher.Id]));
         }
 
+        if (rules.ShareBonus)
+            foreach (var (id, l) in learners)
+                learners[id] = l with { Pupils = counts[l.Teacher] };
         return learners;
     }
 
