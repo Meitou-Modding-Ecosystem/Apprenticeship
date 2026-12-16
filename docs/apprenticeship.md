@@ -9,9 +9,10 @@ One of the player's people at work in a trade learns faster while another of the
 - **Trades:** weapon, armour and crossbow smithing, engineering, science, robotics, cooking, farming, labouring, field medicine. Fighting skills are
   left to sparring and the arena.
 - **Gains taught:** only those from doing the work (engine sources `Work`, `Building`, `FirstAid`); any other gain passes untouched.
-- **Who:** the player's people in squads the player leads (`Availability.Squadmate`). Left out: anyone in an independent squad another
-  mod runs as people of its own (Fiefdom's townsfolk, guards and lent squads), and a slave the character's own faction owns (SlaverMod's
-  port); a squadmate who is another faction's slave still counts. They neither teach nor learn, and get no loss notice. A squad switched to autonomy but not independent (TWR's squad roles)
+- **Who:** the player's people in squads the player leads (`Availability.Squadmate`). Squad animals (as identified by
+  `CharacterFacts.Animal`) neither teach nor learn. Also excluded are people in an independent squad another
+  mod runs as people of its own (Fiefdom's townsfolk, guards and lent squads) and slaves owned by their own faction
+  (SlaverMod Port). A squadmate enslaved by another faction still counts. Excluded characters get no loss notices. A squad switched to autonomy but not independent (TWR's squad roles)
   still counts: the player still leads it.
 - **Teacher:** any of them (any squad) within 15 m (150 world units) who is idle, awake and not fighting, and more than 10
   levels ahead. Levels are the trained ones (`CharacterStats.Stored`): injuries, drugs and other mods' effects don't move them. The largest boost wins, including bonds and fatigue. Ties go by higher skill, then shorter distance, then lower slot. **Idle** is provisional (`Availability`) until the gain

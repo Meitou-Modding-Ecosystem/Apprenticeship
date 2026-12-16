@@ -66,6 +66,9 @@ them Teacher, Near, Far and Patient below. Then in F10 > Characters (Edit charac
 
 ## Longer checks (optional)
 
+- **Squad animals.** Give an idle squad animal higher Cooking than the cook and the teacher. With only the animal nearby,
+  check that the cook gets no lesson. Bring the eligible teacher back and check that the notice names the teacher.
+
 - **Bonds.** After a game day or more of lessons between the same two people, the caption's number is a little higher than at the start
   (about +0.025 a day, up to +0.25 after ten).
 - **A loss.** After a day or more of lessons together, kill Teacher (dev console, Insert: select Teacher, type `kill`).

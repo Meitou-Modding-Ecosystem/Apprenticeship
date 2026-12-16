@@ -27,12 +27,12 @@ public static class Availability
         !CarrySystem.Asleep(world.Characters, slot) && !CharacterFacts.Down(cold);
 
     /// <summary>
-    /// One of the squad: a player character in a squad the player leads. Not someone in an independent squad another mod runs as people of its
+    /// One of the squad: a non-animal player character in a squad the player leads. Not someone in an independent squad another mod runs as people of its
     /// own (Fiefdom's townsfolk, guards and lent squads), nor a slave the character's own faction owns (SlaverMod's port). A squadmate who is
     /// another faction's slave still counts. Read in the serial step only.
     /// </summary>
     public static bool Squadmate(World world, CharacterCold cold) =>
-        cold.IsPlayer && world.Squads.Find(cold.SquadId) is not { Independent: true }
+        cold.IsPlayer && !CharacterFacts.Animal(cold) && world.Squads.Find(cold.SquadId) is not { Independent: true }
         && !(cold.SlaveState is 1 or 2 && cold.SlaveOwner >= 0 && cold.SlaveOwner == cold.Faction);
 
     /// <summary>

@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.1",
+    "lines": [
+      "Animals in your squad no longer teach or take part in lessons."
+    ]
+  },
+  {
     "version": "0.2.0",
     "lines": [
       "Squadmates can now teach one another as they work, even across squads.",

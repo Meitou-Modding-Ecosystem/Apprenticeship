@@ -3,6 +3,7 @@ using Meitou.Data.Gameplay;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Combat;
 using Meitou.Simulation.Factions;
 
 namespace Apprenticeship.Tests;
@@ -35,6 +36,40 @@ public class TeachingWorldTests
 
         Assert.True(Alone() > 0.001f, $"alone: {Alone()}");
         Assert.Equal(1.75f * Alone(), t.Work(cook), 4);
+    }
+
+    [Theory]
+    [InlineData("Teacher")]
+    [InlineData("Learner")]
+    public void A_squad_animal_cannot_take_part_in_a_lesson(string animal)
+    {
+        var t = new Town();
+        var learner = t.Put("Learner", 10, at: Vector3.Zero);
+        t.Put("Teacher", 50, at: Vector3.UnitX);
+        t.MakeAnimal(animal);
+        t.Settle();
+
+        Assert.Equal(Alone(), t.Work(learner), 4);
+        t.Settle();
+        Assert.Empty(t.Notices);
+        Assert.Null(t.Caption("Learner"));
+        Assert.Equal(0, t.Bond("Teacher", "Learner"));
+    }
+
+    [Fact]
+    public void A_more_skilled_animal_does_not_displace_a_squad_teacher()
+    {
+        var t = new Town();
+        var learner = t.Put("Learner", 10, at: Vector3.Zero);
+        t.Put("Animal", 80, at: Vector3.UnitX);
+        t.MakeAnimal("Animal");
+        t.Put("Teacher", 30, at: new Vector3(50, 0, 0));
+        t.Settle();
+
+        t.Work(learner);
+        t.Settle();
+        Assert.Contains("Teacher", Assert.Single(t.Notices));
+        Assert.DoesNotContain("Animal", t.Notices[0]);
     }
 
     [Theory]
@@ -654,6 +689,8 @@ public class TeachingWorldTests
             Assert.True(_world.Characters.TryResolveNext(_ids[name], out int slot));
             return _world.Characters.Next[slot].Yaw;
         }
+
+        public void MakeAnimal(string name) => Cold(name).Fighter = new Fighter(null) { IsAnimal = true };
 
         CharacterCold Cold(string name)
         {
