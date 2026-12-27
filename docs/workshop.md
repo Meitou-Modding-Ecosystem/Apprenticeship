@@ -111,7 +111,7 @@ If you're going to use Apprenticeship, I highly recommend picking up Work Bars a
 
 With both installed, you can see who's teaching a character and exactly how much faster they're learning directly on their work bar.
 
-[b]Dried meat (taught by Hollin, x1.75)[/b]
+[b]Dried meat (Hollin x1.75)[/b]
 
 It makes checking teacher placement, group sizes and teaching effectiveness considerably easier.
 
@@ -145,7 +145,7 @@ A good companion for anyone who enjoys having more ways to learn skills. Apprent
 
 [b]All other mods are optional. Apprenticeship works on its own.[/b]
 
-[h2]Current version — 0.3.0 (Beta)[/h2]
+[h2]Current version — 0.3.1 (Beta)[/h2]
 Currently being playtested and balanced.
 
 I'd especially love feedback on group teaching, working alongside students and Work For Cats compatibility.

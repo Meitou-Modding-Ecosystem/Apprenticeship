@@ -20,7 +20,8 @@ One of the player's people at work in a trade learns faster while another of the
   levels ahead. Levels are the trained ones (`CharacterStats.Stored`): injuries, drugs and other mods' effects don't move them. Each worker gets the best available offer when assigned. Ties go by higher skill, then shorter distance, then lower slot.
 - **Activity:** standing idle or wandering gives the full bonus. Working the same skill at the same machine gives half the extra
   (x1.75 becomes x1.375), without turning or demonstrating. Other work gives nothing. Matching machine types or clips do not count.
-- **Groups:** once a second, assign workers in character slot order. Each teacher has one group across trades. The incoming pupil’s
+- **Groups:** once a second, assign places. Pupils who had a place keep it while they work, and move only to a teacher who gives more and has
+  room; then the other workers get the places left, in character slot order. Each teacher has one group across trades. The incoming pupil’s
   trade determines how many places the teacher can offer. At capacity, try the next teacher. With sharing on, divide each bonus by
   the final group size. Only boosted gains count toward bonds, notices and captions.
 - **Boost:** each gain is multiplied by about x1.5 just above a 10-level gap, rising to x1.75 at 40 or more. The gain's cap is left alone: it shapes the
@@ -99,8 +100,8 @@ and calls `AddCaption(Func<World, CharacterId, string?>)`. Return null to leave 
 and only calls the provider for characters who already have a bar.
 
 When that API is available, `WorkBarsLink` finds its `WorkBarsApi` by reflection at the first snapshot and adds one caption: a
-learner whose gain was boosted in the last second has "taught by Hollin, x1.75" after the bar's caption ("Dried meat (taught by Hollin,
-x1.75)"); everyone else has none. The link registers once for the mod and forwards to the running world's teaching system, so a load adds
+learner whose gain was boosted in the last second has "Hollin x1.75" after the bar's caption ("Dried meat (Hollin x1.75)"; the bar
+cuts off both ends of a longer text); everyone else has none. The link registers once for the mod and forwards to the running world's teaching system, so a load adds
 no second caption. Without Work Bars, or with an older one, nothing changes.
 
 ## The Wasteland Remembers

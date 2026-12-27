@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.3.1",
+    "lines": [
+      "Pupils keep their place with a teacher when someone else starts work.",
+      "The note on Work Bars is shorter, so less of it gets cut off."
+    ]
+  },
+  {
     "version": "0.3.0",
     "lines": [
       "Teachers take one pupil at first, two at level 40 and three at 60.",

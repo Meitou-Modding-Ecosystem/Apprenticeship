@@ -381,7 +381,7 @@ public class TeachingWorldTests
 
         t.Work(cook);
         t.Settle();
-        Assert.Equal("taught by Hollin, x1.75", t.Caption("Kite"));
+        Assert.Equal("Hollin x1.75", t.Caption("Kite"));
         Assert.Null(t.Caption("Hollin"));
 
         t.Settle();                                           // a second with no boosted gain
@@ -650,6 +650,69 @@ public class TeachingWorldTests
         Assert.Contains("Second", t.Caption("C"));
     }
 
+    [Fact]
+    public void A_pupil_keeps_their_place_when_someone_ahead_of_them_starts_work()
+    {
+        var t = new Town();
+        t.Put("Teacher", 50, Vector3.One);                    // two places
+        var a = t.Put("A", 10, Vector3.Zero);
+        var b = t.Cook("B", 10, Vector3.Zero);
+        var c = t.Cook("C", 10, Vector3.Zero);
+        t.Settle();
+        t.Start("A");
+        t.Settle();
+        Assert.Equal(Alone(), t.Work(a), 4);
+        Assert.Equal(1.75f * Alone(), t.Work(b), 4);
+        Assert.Equal(1.75f * Alone(), t.Work(c), 4);
+
+        t.Stop("B");                                          // a place opens, and the one waiting takes it
+        t.Settle();
+        Assert.Equal(1.75f * Alone(), t.Work(a), 4);
+        t.Start("B");
+        t.Settle();
+        Assert.Equal(Alone(), t.Work(b), 4);
+    }
+
+    [Fact]
+    public void A_pupil_moves_to_a_better_teacher_with_room_but_never_puts_another_out()
+    {
+        var t = new Town(new() { MaxPupils = 1, LevelsPerPupil = 0 });
+        t.Put("Fair", 30, Vector3.One);
+        var a = t.Cook("A", 10, Vector3.Zero);
+        var b = t.Put("B", 10, Vector3.Zero);
+        t.Settle();
+        Assert.True(t.Work(a) < 1.7f * Alone());
+
+        t.Put("Best", 50, Vector3.One);
+        t.Settle();
+        Assert.Equal(1.75f * Alone(), t.Work(a), 4);          // moved up, which leaves Fair free
+
+        t.Start("B");
+        t.Settle();
+        Assert.True(t.Work(b) < 1.7f * Alone());
+        t.Settle();
+        t.Work(a);
+        t.Work(b);
+        t.Settle();
+        Assert.Contains("Best", t.Caption("A"));              // B would do better with Best, who is taken
+        Assert.Contains("Fair", t.Caption("B"));
+    }
+
+    [Fact]
+    public void A_class_shrinks_when_the_limit_drops()
+    {
+        var settings = new ApprenticeshipSettings();
+        var t = new Town(settings);
+        t.Put("Teacher", 50, Vector3.One);
+        var a = t.Cook("A", 10, Vector3.Zero);
+        var b = t.Cook("B", 10, Vector3.Zero);
+        t.Settle();
+        settings.MaxPupils = 1;
+        t.Settle();
+        Assert.Equal(1.75f * Alone(), t.Work(a), 4);
+        Assert.Equal(Alone(), t.Work(b), 4);
+    }
+
     [Theory]
     [InlineData(1, 0, false, 1.75f, 1f)]
     [InlineData(2, 0, true, 1.375f, 1.375f)]
@@ -871,6 +934,9 @@ public class TeachingWorldTests
         }
 
         public void Stop(string name) => _cooks.Remove(name);
+
+        /// <summary>Has someone put down with <see cref="Put"/> or stopped cook (again).</summary>
+        public void Start(string name) => _cooks.Add(name);
 
         public void Machine(string name, string site)
         {
