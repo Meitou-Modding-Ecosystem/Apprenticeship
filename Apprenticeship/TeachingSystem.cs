@@ -186,7 +186,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         }
 
         workBars?.Show(Caption);
-        _learners = settings.Teaching ? Snapshot(world, rules, _kenzzz, Bonds, work) : [];
+        _learners = settings.Teaching ? Snapshot(world, rules, _kenzzz, Bonds, work, _learners) : [];
     }
 
     /// <summary>
@@ -334,11 +334,12 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     }
 
     /// <summary>
-    /// The note on a learner's Work Bars bar while a gain of theirs was boosted in the last second: "taught by Hollin, x1.75"; null otherwise.
+    /// The note on a learner's Work Bars bar while a gain of theirs was boosted in the last second: "Hollin x1.75"; null otherwise.
+    /// Short, because the bar cuts off both ends of a text wider than itself.
     /// </summary>
     public string? Caption(World world, CharacterId who) =>
         settings.Teaching && _lessons.TryGetValue(who, out var l)
-            ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"taught by {Name(world, l.Teacher)}, x{l.Multiplier:0.##}")
+            ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{Name(world, l.Teacher)} x{l.Multiplier:0.##}")
             : null;
 
     /// <summary>
@@ -351,10 +352,10 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     /// </summary>
     public void Read(Stream stream) => Bonds.Read(stream);
 
-    // Reserve places in slot order in the serial step. Parallel gain order must never decide
-    // who gets a place or make the first pupil receive a larger share than the last.
+    // Reserve places in the serial step: pupils of the last snapshot first, then the others in slot order. Parallel gain
+    // order must never decide who gets a place or make the first pupil receive a larger share than the last.
     static Dictionary<CharacterId, Learner> Snapshot(World world, TeachingSettings rules, KenZzzLink kenzzz, Bonds bonds,
-        Dictionary<CharacterId, (long Tick, StatsEnumerated Skill)> work)
+        Dictionary<CharacterId, (long Tick, StatsEnumerated Skill)> work, Dictionary<CharacterId, Learner> before)
     {
         var chars = world.Characters;
         var people = new List<Person>();
@@ -376,28 +377,55 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         var learners = new Dictionary<CharacterId, Learner>();
         var counts = new Dictionary<CharacterId, int>();
         var candidates = new List<Candidate>();
-        foreach (var me in people)
+
+        // The best lesson open to someone, of every teacher or of one; the place they hold already counts as free to them.
+        Lesson? Best(Person me, CharacterId? only)
         {
-            if (Skills.Teachable(me.Skill) is not { } trade) continue;
+            if (Skills.Teachable(me.Skill) is not { } trade) return null;
+            CharacterId? held = learners.TryGetValue(me.Id, out var mine) ? mine.Teacher : null;
             candidates.Clear();
             for (int k = 0; k < people.Count; k++)
             {
                 var p = people[k];
-                if (p.Id == me.Id) continue;
+                if (p.Id == me.Id || (only is { } one && p.Id != one)) continue;
                 bool same = me.Site is { Length: > 0 } && me.Site == p.Site && p.Skill == me.Skill;
                 if (!p.Idle && !same) continue;
                 candidates.Add(new(k, p.Stats.Stored(me.Skill), Vector3.Distance(p.At, me.At), p.Idle,
-                    p.Awake, p.InCombat, p.Tired, same, counts.GetValueOrDefault(p.Id)));
+                    p.Awake, p.InCombat, p.Tired, same, counts.GetValueOrDefault(p.Id) - (held == p.Id ? 1 : 0)));
             }
 
-            float Bond(int k) => (float)bonds.Days(people[k].Lasting, me.Lasting);
-            if (TeachingRules.Find(trade, GainSource.Work, me.Stats.Stored(me.Skill), candidates, Bond, rules) is not { } lesson) continue;
-            int index = lesson.Teacher;
-            var teacher = people[index];
-            counts[teacher.Id] = counts.GetValueOrDefault(teacher.Id) + 1;
-            learners.Add(me.Id, new(teacher.Id, me.Skill, me.Paid, teacher.Stats.Stored(me.Skill),
-                Bond(index), teacher.Tired, !teacher.Idle, counts[teacher.Id]));
+            return TeachingRules.Find(trade, GainSource.Work, me.Stats.Stored(me.Skill), candidates, k => Bond(k, me), rules);
         }
+
+        float Bond(int teacher, Person me) => (float)bonds.Days(people[teacher].Lasting, me.Lasting);
+
+        void Take(Person me, Lesson lesson)
+        {
+            if (learners.TryGetValue(me.Id, out var old)) counts[old.Teacher]--;
+            var teacher = people[lesson.Teacher];
+            counts[teacher.Id] = counts.GetValueOrDefault(teacher.Id) + 1;
+            learners[me.Id] = new(teacher.Id, me.Skill, me.Paid, teacher.Stats.Stored(me.Skill),
+                Bond(lesson.Teacher, me), teacher.Tired, !teacher.Idle, counts[teacher.Id]);
+        }
+
+        // Everyone who had a place keeps it before anyone moves or joins, so nobody is put out mid-lesson.
+        var kept = new List<Person>();
+        foreach (var me in people)
+        {
+            if (!before.TryGetValue(me.Id, out var last) || Best(me, last.Teacher) is not { } lesson) continue;
+            Take(me, lesson);
+            kept.Add(me);
+        }
+
+        // A pupil moves only to a teacher who gives more and has room.
+        foreach (var me in kept)
+        {
+            if (Best(me, learners[me.Id].Teacher) is { } now && Best(me, null) is { } better && better.Multiplier > now.Multiplier)
+                Take(me, better);
+        }
+
+        foreach (var me in people)
+            if (!learners.ContainsKey(me.Id) && Best(me, null) is { } lesson) Take(me, lesson);
 
         if (rules.ShareBonus)
             foreach (var (id, l) in learners)

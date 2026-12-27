@@ -7,12 +7,12 @@ The [README](../README.md) links to the build used for the current upload. The o
 
 1. Download the chosen build's mod ZIP from [GitHub releases](https://github.com/Meitou-Modding-Ecosystem/Apprenticeship/releases).
    Check the build identifier as several beta builds can share a version number.
-2. Extract the ZIP into a clean folder. The example below uses `C:\Workshop\Apprenticeship-030`.
+2. Extract the ZIP into a clean folder. The example below uses `C:\Workshop\Apprenticeship-031`.
 3. Check that the folder named by `contentfolder` contains the DLL and `meitou.json` directly. Check the version in the manifest.
    If SteamCMD reports "Build for workshop item has no content", check this path first.
 
 ```text
-C:\Workshop\Apprenticeship-030\
+C:\Workshop\Apprenticeship-031\
     update.vdf
     Apprenticeship\
         Apprenticeship.dll
@@ -29,8 +29,8 @@ For each new upload, update the folder paths and change note. Keep the published
 {
     "appid"           "233860"
     "publishedfileid" "3856705467"
-    "contentfolder"   "C:/Workshop/Apprenticeship-030/Apprenticeship"
-    "changenote"      "v0.3.0 - Group teaching, configurable student limits, shared teaching bonuses, same-machine teaching, Work For Cats support and animal teaching fix."
+    "contentfolder"   "C:/Workshop/Apprenticeship-031/Apprenticeship"
+    "changenote"      "v0.3.1 - Pupils keep their place with a teacher when someone else starts work. Shorter Work Bars note."
 }
 ```
 
@@ -39,7 +39,7 @@ For each new upload, update the folder paths and change note. Keep the published
 Open SteamCMD and sign in with the account that owns the item. At the Steam prompt, run the following command when ready to publish.
 
 ```text
-workshop_build_item C:\Workshop\Apprenticeship-030\update.vdf
+workshop_build_item C:\Workshop\Apprenticeship-031\update.vdf
 ```
 
 Wait for success and check the [change notes](https://steamcommunity.com/sharedfiles/filedetails/changelog/3856705467).

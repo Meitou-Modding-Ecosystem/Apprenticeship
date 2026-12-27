@@ -39,7 +39,7 @@ them Teacher, Near, Far and Patient below. Then in F10 > Characters (Edit charac
    far away (over 15 m away, even in another building).
    - [ ] In `log.txt`, the `gain` lines' `avg` for Near's Medic is about 1.75 times Far's (a 40-level gap gives the top boost).
 3. **Work Bars** (if installed). While Near is learning:
-   - [ ] Near's work bar says "(taught by Teacher, x1.75)" or similar. It goes away when the lesson stops.
+   - [ ] Near's work bar says "(Teacher x1.75)" or similar. It goes away when the lesson stops.
 4. **Building.** Place any building that takes Building Materials. Near builds it with Teacher standing nearby.
    - [ ] Notice: "Teacher is teaching Near engineering, up to level 40."
 5. **Unrelated work.** Have Teacher build or run another machine while Far works.
@@ -67,7 +67,8 @@ them Teacher, Near, Far and Patient below. Then in F10 > Characters (Edit charac
 ## Longer checks (optional)
 
 - **Group size.** Put four level 10 workers in range of one idle teacher. At 35, 40 and 60, check one, two and three
-  workers get bonuses. Stop a pupil and check the next worker takes the place. Try 0 for unlimited and a fixed limit of two.
+  workers get bonuses. Start another worker and check no pupil
+  loses their place. Stop a pupil and check the next worker takes it. Try 0 for unlimited and a fixed limit of two.
 - **Sharing.** With two pupils and a fresh level 50 teacher, turn sharing on. Each level 10 pupil should get x1.375.
 - **Same machine.** Turn sharing off. Work one machine together, then separate machines of the same kind. Expect x1.375,
   then normal XP. The teacher should keep working without turning.
