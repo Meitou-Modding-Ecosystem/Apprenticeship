@@ -131,6 +131,32 @@ TWR reads `MastersApi.Rows()` back and talks only about masters with `InGame` an
   machine without a clip. Work without a clip only turns the teacher. The clip is `CharacterCold.ModClip`, new in Meitou 0.29 and set
   by reflection: on older releases the teacher only turns. It stops as soon as the lesson does.
 
+- **Tool:** at a machine or rock where the learner holds a tool (a pickaxe, a hoe), the teacher holds the same one while demonstrating:
+  the item's mesh on the hand bone (`CharacterCold.SetBoneMesh`), drawn only. It is put away when the clip ends or anything else starts.
+
+## Character panel
+
+Lines under a character's stats (`LessonPanel`, words in `LessonLines`), details in their tooltips. The game puts mods' lines below its own, so a small
+panel needs a scroll to see them.
+
+- `Learning: Hollin x1.75` for a learner; `Teaching: Kite, Rook (2 of 3)` for a teacher (only the count when the names don't fit).
+- `No lesson: Hollin: too far` (or fighting, not awake, busy, full) for someone at work whom a squadmate within four times the range could
+  teach if that one thing were different (`TeachingRules.Missed`: someone in range first, then the nearest).
+- `Teaching: No pupils yet` for someone on the Teach here job with nobody to teach.
+
+## Teach here
+
+A button beside the jobs list for anyone more than the "Levels ahead" setting above another of the player's people in some trade. It adds the
+job "Teaching here" (task type 5400) at the spot they stand on and turns the jobs switch on. They wait there, free to teach, and walk back
+after a fight or an order; jobs above it in the list come first. At the spot the button reads "Stop teaching"; elsewhere it moves the spot.
+`TeachHere` keeps the spots by lasting id, saved under `apprenticeship-posts`. A walk that ends within 5 m has arrived; one that ends
+farther off is tried again after 10 seconds. A save loads without the mod.
+
+## Tutorial
+
+Four pages, "Apprenticeship: teaching", at the end of the Tutorials window (F1). `ModContext.AddTutorial` is new in Meitou 0.61 and called by
+reflection (`TeachingTutorial`); older releases go without. The pages give the default numbers.
+
 ## Settings
 
 Settings screen, Mods page, Apprenticeship:
@@ -147,11 +173,13 @@ Settings screen, Mods page, Apprenticeship:
 - **Lesson notices** (on, shown while teaching is on): the notices above; they still go to the game log when off.
 - **Teachers speak** (on, shown while teaching is on): the teacher lines above.
 - **Teachers demonstrate** (on, shown while teaching is on): the demonstrations above.
+- **Lessons on the character panel** and **Teach here button** (on, shown while teaching is on). Hiding the button leaves jobs already given.
 - **Log experience gains (test)** (off): the gain log above. It sees gains after teaching has multiplied them.
 
 ## Code
 
 - `TeachingRules.cs`, `MasterRules.cs`: the rules, free of the engine (the masters' not used yet). `Masters`: the roster. `MastersApi`: the API above. `TwrLink`, `MasterNews`: the soft link to The Wasteland Remembers and what it is told (below). `KenZzzLink`: KenZzz's Tired stacks. `WorkBarsLink`: the caption on Work Bars' bars. `Skills`: engine skills and sources in the rules' terms, and the trades' names. `TeacherLines`: what teachers say. `Demonstrations`: the clip a teacher shows and turning to the learner.
 - `TeachingSystem`: the snapshot, the filter, the notices and saving bonds. `Bonds`: days at lessons per pair. `Availability`: idle, awake, in a fight.
+- `TeachHere`: the job, its spots and their save. `LessonPanel`: the panel lines and the button. `TeachingTutorial`: the F1 pages.
 - `GainLogSystem`: the phase 1 filter and log. `GainTally`: gains counted from any thread, drained by the serial step.
 - Tests (`Apprenticeship.Tests`): the rules, the mappings, and teaching and the gain log in synthetic worlds with the real engine; no game install.

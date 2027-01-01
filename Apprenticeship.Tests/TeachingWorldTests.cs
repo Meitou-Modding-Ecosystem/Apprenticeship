@@ -808,14 +808,193 @@ public class TeachingWorldTests
         Assert.Equal(1.125f, TeachingRules.LessonRate(40, 10, 2, true, 2, s));
     }
 
+    [Fact]
+    public void The_panel_shows_the_pair_and_says_what_keeps_a_third_from_a_lesson()
+    {
+        var t = new Town();
+        t.Put("Hollin", 30, Vector3.One);                     // one place
+        t.Cook("Kite", 10, Vector3.Zero);
+        t.Cook("Rook", 10, Vector3.Zero);
+        t.Settle();
+        Assert.Equal(new LessonLine("Learning", "Hollin x1.58", "Hollin is teaching cooking, up to level 20."), Assert.Single(t.Panel("Kite")));
+        Assert.Equal(("Teaching", "Kite (1 of 1)"), (t.Panel("Hollin")[0].Label, t.Panel("Hollin")[0].Value));
+        Assert.Equal("Hollin: full", Assert.Single(t.Panel("Rook")).Value);
+
+        t.Move("Hollin", new Vector3(200, 0, 0));
+        t.Settle();
+        Assert.Equal("Hollin: too far", Assert.Single(t.Panel("Kite")).Value);
+        Assert.Empty(t.Panel("Hollin"));
+    }
+
+    [Fact]
+    public void A_teacher_busy_at_something_else_is_named_and_squad_teaching_off_clears_the_panel()
+    {
+        var settings = new ApprenticeshipSettings();
+        var t = new Town(settings);
+        t.Put("Hollin", 50, Vector3.One, operating: true);
+        t.Cook("Kite", 10, Vector3.Zero);
+        t.Settle();
+        Assert.Equal("Hollin: busy", Assert.Single(t.Panel("Kite")).Value);
+        Assert.True(t.CanTeach("Hollin"));
+        Assert.False(t.CanTeach("Kite"));
+
+        settings.Teaching = false;
+        t.Settle();
+        Assert.Empty(t.Panel("Kite"));
+        Assert.False(t.CanTeach("Hollin"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_demonstration_at_a_machine_with_a_tool_puts_it_in_the_teachers_hand_and_away_again(bool interrupted)
+    {
+        var t = new Town(toolMesh: item => item == "pick" ? "pickaxe.mesh" : null);
+        var cook = t.Cook("Kite", 10, Vector3.Zero);
+        t.Machine("Kite", "rock");
+        t.Tool("Kite", "pick");
+        t.Put("Hollin", 50, new Vector3(50, 0, 0));
+        t.Settle();
+        t.Work(cook);
+        t.Settle();
+        Assert.Equal("pickaxe.mesh", t.Held("Hollin"));
+
+        if (interrupted) t.Operate("Hollin", "stove");
+        for (int i = 0; i < (interrupted ? 2 : Demonstrations.ForSeconds * 30 + 2); i++) t.Step();
+        Assert.Null(t.Held("Hollin"));
+    }
+
+    [Fact]
+    public void Someone_waiting_at_a_teaching_post_is_free_to_teach()
+    {
+        var t = new Town();
+        var cook = t.Cook("Kite", 10, Vector3.Zero);
+        t.Put("Hollin", 50, Vector3.One);
+        t.Post("Hollin");
+        t.Settle();
+        Assert.Equal(1.75f * Alone(), t.Work(cook), 4);
+        t.Stop("Kite");
+        t.Settle();
+        Assert.Equal(LessonLines.Waiting, Assert.Single(t.Panel("Hollin")));
+    }
+
+    [Fact]
+    public void Teach_here_gives_one_job_a_post_that_a_save_keeps_and_a_second_press_moves()
+    {
+        var t = new Town();
+        var posts = t.WithPosts();
+        t.Put("Hollin", 50, new Vector3(10, 0, 20));
+        t.Press("Hollin");
+        Assert.Equal(new Vector3(10, 0, 20), t.PostOf(posts, "Hollin"));
+        Assert.Equal([TeachHere.Type], t.Jobs("Hollin"));
+
+        t.Move("Hollin", new Vector3(300, 0, 0));
+        t.Press("Hollin");
+        Assert.Equal(new Vector3(300, 0, 0), t.PostOf(posts, "Hollin"));
+        Assert.Equal([TeachHere.Type], t.Jobs("Hollin"));
+
+        var saved = new MemoryStream();
+        posts.Write(saved);
+        posts.Read(new MemoryStream(saved.ToArray()));
+        t.Move("Hollin", Vector3.Zero);
+        t.Settle();
+        Assert.Equal(new Vector3(300, 0, 0), t.PostOf(posts, "Hollin"));
+
+        t.Press("Hollin", stop: true);
+        Assert.Null(t.PostOf(posts, "Hollin"));
+        Assert.Empty(t.Jobs("Hollin"));
+    }
+
+    [Theory]
+    [InlineData(-20, 48, -25, true)]                          // stopped short on a slope (seen on the bench)
+    [InlineData(0, 0, 51, false)]
+    public void A_walk_that_ends_a_little_short_has_arrived(float x, float y, float z, bool arrived) =>
+        Assert.Equal(arrived, TeachHere.Arrived(new Vector3(x, y, z), Vector3.Zero));
+
+    [Fact]
+    public void Taking_the_job_off_the_list_gives_up_the_post()
+    {
+        var t = new Town();
+        var posts = t.WithPosts();
+        t.Put("Hollin", 50, Vector3.One);
+        t.Press("Hollin");
+        t.ClearJobs("Hollin");
+        t.Settle();
+        Assert.Null(t.PostOf(posts, "Hollin"));
+        Assert.Contains((int)TeachHere.Type, NumbersTests.Listed());
+    }
+
     sealed class Town
     {
         readonly World _world = new(new WorldSettings(), new OpenGroundWalkability((_, _) => 0));
         public List<string> Notices { get; } = [];
 
-        public Town(ApprenticeshipSettings? settings = null, TwrLink? twr = null, KenZzzLink? kenzzz = null) =>
+        public Town(ApprenticeshipSettings? settings = null, TwrLink? twr = null, KenZzzLink? kenzzz = null,
+            Func<string, string?>? toolMesh = null)
+        {
+            _world.AddSystem(_mover);
             _world.AddSystem(System = new TeachingSystem(settings ?? new ApprenticeshipSettings(), Notices.Add, twr, kenzzz, log: Log.Add,
-                say: (world, who, text) => Said.Add($"{world.Characters.NameOf(who)}: {text}")));
+                say: (world, who, text) => Said.Add($"{world.Characters.NameOf(who)}: {text}"), toolMesh: toolMesh));
+        }
+
+        readonly Mover _mover = new();
+
+        public IReadOnlyList<LessonLine> Panel(string name) => System.Panel.GetValueOrDefault(_ids[name]) ?? [];
+
+        public bool CanTeach(string name) => System.CanTeach.Contains(_ids[name]);
+
+        public void Step() => _world.RunTicks(1);
+
+        public void Move(string name, Vector3 to)
+        {
+            (_mover.Who, _mover.To) = (_ids[name], to);
+            _world.RunTicks(2);
+        }
+
+        /// <summary>Puts someone elsewhere at the end of the next tick.</summary>
+        sealed class Mover : ITickSystem
+        {
+            public CharacterId Who = CharacterId.None;
+            public Vector3 To;
+
+            public void SlowWorld(World world)
+            {
+                if (Who.IsNone || !world.Characters.TryResolveNext(Who, out int slot)) return;
+                world.Characters.Next[slot].Position = To;
+                Who = CharacterId.None;
+            }
+        }
+
+        public void Tool(string name, string item) => (Cold(name).OperateTool, Cold(name).OperateToolHeld) = (item, true);
+
+        public string? Held(string name) =>
+            Cold(name).BoneMeshes is { } held && held.Any() ? held.First().Mesh : null;
+
+        /// <summary>The state the "Teach here" job leaves its holder in at the post.</summary>
+        public void Post(string name)
+        {
+            Cold(name).Jobs.Add(Meitou.Simulation.Production.PermaJob.Untargeted(TeachHere.Type));
+            Cold(name).Running = new RunningTask(CharacterTask.Idle, TeachHere.Type, TaskSource.Job, 0, default, null, Tick);
+        }
+
+        public TeachHere WithPosts()
+        {
+            var posts = new TeachHere();
+            _world.AddSystem(posts);
+            return posts;
+        }
+
+        public void Press(string name, bool stop = false)
+        {
+            _world.Commands.Enqueue(new TeachHereCommand(_ids[name], stop) { Tick = Tick });
+            _world.RunTicks(2);
+        }
+
+        public Vector3? PostOf(TeachHere posts, string name) => posts.Posts.TryGetValue(_ids[name], out var at) ? at : null;
+
+        public IEnumerable<TaskType> Jobs(string name) => Cold(name).Jobs.Select(j => j.Type);
+
+        public void ClearJobs(string name) => Cold(name).Jobs.Clear();
 
         /// <summary>The teachers' lines, "Hollin: ...".</summary>
         public List<string> Said { get; } = [];

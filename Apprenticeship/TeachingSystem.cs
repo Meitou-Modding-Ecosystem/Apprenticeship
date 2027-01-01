@@ -14,7 +14,8 @@ namespace Apprenticeship;
 /// bond (<see cref="Bonds"/>), saved with the game.
 /// </summary>
 public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<string> notice, TwrLink? twr = null, KenZzzLink? kenzzz = null,
-    WorkBarsLink? workBars = null, Action<string>? log = null, Action<World, CharacterId, string>? say = null) : IExperienceFilter, IModSaveData
+    WorkBarsLink? workBars = null, Action<string>? log = null, Action<World, CharacterId, string>? say = null,
+    Func<string, string?>? toolMesh = null) : IExperienceFilter, IModSaveData
 {
     readonly Action<World, CharacterId, string> _say = say ?? ((world, who, text) => world.Bark(who, text));
 
@@ -45,6 +46,15 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     /// The last snapshot, replaced whole by the serial step and never changed: the filter reads it from any thread.
     /// </summary>
     volatile Dictionary<CharacterId, Learner> _learners = [];
+
+    /// <summary>
+    /// The character panel's lines for each of the player's people with something to show, and who is far enough ahead of another of
+    /// them in some trade to teach it. Replaced whole by the serial step: the interface reads them from its own thread.
+    /// </summary>
+    internal IReadOnlyDictionary<CharacterId, IReadOnlyList<LessonLine>> Panel => _panel;
+    internal IReadOnlySet<CharacterId> CanTeach => _canTeach;
+    volatile Dictionary<CharacterId, IReadOnlyList<LessonLine>> _panel = [];
+    volatile HashSet<CharacterId> _canTeach = [];
 
     readonly Lock _lock = new();
     Dictionary<PairKey, float> _hits = [];
@@ -126,6 +136,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     /// </summary>
     public void SlowWorld(World world)
     {
+        PutAway(world);
         if (world.Tick < _next) return;
         _next = world.Tick + Refresh;
         // Game seconds since the last snapshot: a pair with a boosted gain in that time counts as teaching for all of it.
@@ -186,7 +197,14 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         }
 
         workBars?.Show(Caption);
-        _learners = settings.Teaching ? Snapshot(world, rules, _kenzzz, Bonds, work, _learners) : [];
+        if (settings.Teaching)
+        {
+            var (learners, missed, able) = Snapshot(world, rules, _kenzzz, Bonds, work, _learners);
+            _learners = learners;
+            _canTeach = able;
+            _panel = Describe(world, learners, missed, rules);
+        }
+        else (_learners, _panel, _canTeach) = ([], [], []);
     }
 
     /// <summary>
@@ -226,6 +244,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         foreach (var teacher in _shown.Keys.Where(t => !firsts.ContainsKey(t)).ToList())
         {
             if (_shown[teacher].Clip is { } clip && Cold(world, teacher) is { } cold) Demonstrations.Stop(cold, clip);
+            if (_tools.ContainsKey(teacher)) _tools[teacher] = world.Tick;
             _shown.Remove(teacher);
         }
 
@@ -239,15 +258,40 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     /// <summary>
     /// The teacher turns to the learner and plays the learner's work clip, if it has one; returns the clip.
     /// </summary>
-    static string? Demonstrate(World world, PairKey pair)
+    string? Demonstrate(World world, PairKey pair)
     {
         FaceLearner(world, pair);
         var chars = world.Characters;
         if (!chars.TryResolveNext(pair.Learner, out int l) || chars.Cold(l) is not { } learner) return null;
         if (Cold(world, pair.Teacher) is not { } teacher || Demonstrations.Clip(learner, chars.Previous[l]) is not { } clip) return null;
 
-        Demonstrations.Play(teacher, clip, world.Tick + Ticks(world, Demonstrations.ForSeconds));
+        long until = world.Tick + Ticks(world, Demonstrations.ForSeconds);
+        Demonstrations.Play(teacher, clip, until);
+        if (Demonstrations.CanPlay && learner is { Operating: true, OperateToolHeld: true, OperateTool: { } tool } && toolMesh?.Invoke(tool) is { Length: > 0 } mesh)
+        {
+            Demonstrations.Hold(teacher, mesh);
+            _tools[pair.Teacher] = until;
+        }
         return clip;
+    }
+
+    /// <summary>
+    /// The teachers holding their pupil's tool, and until which tick.
+    /// </summary>
+    readonly Dictionary<CharacterId, long> _tools = [];
+
+    /// <summary>
+    /// Every tick: a demonstration that is over, or broken off by something else to do, puts the tool away.
+    /// </summary>
+    void PutAway(World world)
+    {
+        if (_tools.Count == 0) return;
+        foreach (var (teacher, until) in _tools.ToList())
+        {
+            if (world.Tick <= until && Free(world, teacher)) continue;
+            if (Cold(world, teacher) is { } cold) Demonstrations.PutAway(cold);
+            _tools.Remove(teacher);
+        }
     }
 
     /// <summary>
@@ -352,9 +396,36 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
     /// </summary>
     public void Read(Stream stream) => Bonds.Read(stream);
 
+    /// <summary>
+    /// The panel's lines: a learner's teacher, a teacher's pupils, a post nobody learns at, and what keeps a worker from a lesson.
+    /// </summary>
+    static Dictionary<CharacterId, IReadOnlyList<LessonLine>> Describe(World world, Dictionary<CharacterId, Learner> learners,
+        Dictionary<CharacterId, (CharacterId Teacher, StatsEnumerated Skill, Hindrance Why)> missed, TeachingSettings rules)
+    {
+        var lines = new Dictionary<CharacterId, IReadOnlyList<LessonLine>>();
+        void Add(CharacterId who, LessonLine line) => lines[who] = [.. lines.GetValueOrDefault(who) ?? [], line];
+
+        float Rate(CharacterId who, Learner l) => TeachingRules.LessonRate(l.Level - (Level(world, who, l.Skill) ?? l.Level), l.Bond, l.Tired,
+            l.SameMachine, l.Pupils, rules);
+
+        foreach (var (who, l) in learners)
+            Add(who, LessonLines.Learning(Name(world, l.Teacher), Skills.Trade(l.Skill), Rate(who, l), TeachingRules.StopLevel(l.Level, rules)));
+        foreach (var (who, m) in missed) Add(who, LessonLines.Missed(Name(world, m.Teacher), Skills.Trade(m.Skill), m.Why));
+        foreach (var pupils in learners.OrderBy(p => p.Key.Slot).GroupBy(p => p.Value.Teacher))
+            Add(pupils.Key, LessonLines.Teaching([.. pupils.Select(p => (Name(world, p.Key), Skills.Trade(p.Value.Skill), Rate(p.Key, p.Value)))],
+                TeachingRules.Capacity(pupils.Max(p => p.Value.Level), rules)));
+
+        var chars = world.Characters;
+        for (int slot = 0; slot < chars.Next.Length; slot++)
+            if (chars.Next[slot].Alive && chars.Cold(slot) is { Jobs.Count: > 0 } cold && cold.Jobs.Any(j => j.Type == TeachHere.Type)
+                && chars.IdOf(slot) is var who && !lines.ContainsKey(who)) Add(who, LessonLines.Waiting);
+        return lines;
+    }
+
     // Reserve places in the serial step: pupils of the last snapshot first, then the others in slot order. Parallel gain
     // order must never decide who gets a place or make the first pupil receive a larger share than the last.
-    static Dictionary<CharacterId, Learner> Snapshot(World world, TeachingSettings rules, KenZzzLink kenzzz, Bonds bonds,
+    static (Dictionary<CharacterId, Learner> Learners, Dictionary<CharacterId, (CharacterId Teacher, StatsEnumerated Skill, Hindrance Why)> Missed,
+        HashSet<CharacterId> CanTeach) Snapshot(World world, TeachingSettings rules, KenZzzLink kenzzz, Bonds bonds,
         Dictionary<CharacterId, (long Tick, StatsEnumerated Skill)> work, Dictionary<CharacterId, Learner> before)
     {
         var chars = world.Characters;
@@ -382,6 +453,13 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         Lesson? Best(Person me, CharacterId? only)
         {
             if (Skills.Teachable(me.Skill) is not { } trade) return null;
+            Look(me, only, false);
+            return TeachingRules.Find(trade, GainSource.Work, me.Stats.Stored(me.Skill), candidates, k => Bond(k, me), rules);
+        }
+
+        // The others as someone at work sees them; those busy elsewhere only when asked for.
+        void Look(Person me, CharacterId? only, bool busy)
+        {
             CharacterId? held = learners.TryGetValue(me.Id, out var mine) ? mine.Teacher : null;
             candidates.Clear();
             for (int k = 0; k < people.Count; k++)
@@ -389,12 +467,10 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
                 var p = people[k];
                 if (p.Id == me.Id || (only is { } one && p.Id != one)) continue;
                 bool same = me.Site is { Length: > 0 } && me.Site == p.Site && p.Skill == me.Skill;
-                if (!p.Idle && !same) continue;
+                if (!busy && !p.Idle && !same) continue;
                 candidates.Add(new(k, p.Stats.Stored(me.Skill), Vector3.Distance(p.At, me.At), p.Idle,
                     p.Awake, p.InCombat, p.Tired, same, counts.GetValueOrDefault(p.Id) - (held == p.Id ? 1 : 0)));
             }
-
-            return TeachingRules.Find(trade, GainSource.Work, me.Stats.Stored(me.Skill), candidates, k => Bond(k, me), rules);
         }
 
         float Bond(int teacher, Person me) => (float)bonds.Days(people[teacher].Lasting, me.Lasting);
@@ -430,7 +506,19 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         if (rules.ShareBonus)
             foreach (var (id, l) in learners)
                 learners[id] = l with { Pupils = counts[l.Teacher] };
-        return learners;
+
+        var missed = new Dictionary<CharacterId, (CharacterId, StatsEnumerated, Hindrance)>();
+        foreach (var me in people)
+        {
+            if (learners.ContainsKey(me.Id) || Skills.Teachable(me.Skill) is null) continue;
+            Look(me, null, true);
+            if (TeachingRules.Missed(me.Stats.Stored(me.Skill), candidates, rules) is { } miss)
+                missed[me.Id] = (people[miss.Id].Id, me.Skill, miss.Why);
+        }
+
+        // Someone can teach when they are far enough ahead of another of the player's people in any trade, near or not.
+        var lowest = Skills.Taught.Select(s => (Skill: s, Level: people.Count == 0 ? 0 : people.Min(p => p.Stats.Stored(s)))).ToList();
+        return (learners, missed, people.Where(p => lowest.Any(l => p.Stats.Stored(l.Skill) - l.Level > rules.MinGap)).Select(p => p.Id).ToHashSet());
     }
 
     /// <summary>
@@ -441,5 +529,5 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
 
     static string Name(World world, CharacterId who) => world.Characters.NameOf(who);
 
-    static ulong Lasting(World world, CharacterId who) => world.LastingIds.GetOrGive(who).Value;
+    internal static ulong Lasting(World world, CharacterId who) => world.LastingIds.GetOrGive(who).Value;
 }

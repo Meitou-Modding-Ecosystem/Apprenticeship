@@ -92,6 +92,19 @@ public sealed class ApprenticeshipSettings
     public bool TeachersDemonstrate { get; set; } = true;
 
     /// <summary>
+    /// The lesson lines on the character panel (<see cref="LessonPanel"/>).
+    /// </summary>
+    [Setting("Lessons on the character panel", Hint = "Under someone's stats: who they teach, who teaches them, or what's in the way of a lesson.",
+        VisibleWhen = nameof(Teaching))]
+    public bool PanelLines { get; set; } = true;
+
+    /// <summary>
+    /// The "Teach here" button beside the jobs list (<see cref="TeachHere"/>). Off hides only the button: jobs already given go on.
+    /// </summary>
+    [Setting("Teach here button", Hint = "A button by the jobs list that keeps a teacher on one spot.", VisibleWhen = nameof(Teaching))]
+    public bool TeachHereButton { get; set; } = true;
+
+    /// <summary>
     /// Phase 1: write every experience gain, counted once a minute, and the player's people's state to the game log. Changes no gain.
     /// </summary>
     [Setting("Log experience gains (test)", Hint = "Writes a summary of every skill gain to the game log once a minute, for the mod's maker.")]
