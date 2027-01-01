@@ -148,7 +148,10 @@ panel needs a scroll to see them.
 
 A button beside the jobs list for anyone more than the "Levels ahead" setting above another of the player's people in some trade. It adds the
 job "Teaching here" (task type 5400) at the spot they stand on and turns the jobs switch on. They wait there, free to teach, and walk back
-after a fight or an order; jobs above it in the list come first. At the spot the button reads "Stop teaching"; elsewhere it moves the spot.
+after a fight or an order; jobs above it in the list come first. At the spot the button reads "Stop teaching"; elsewhere it moves the spot
+and the job keeps its place in the list. Someone hurt goes to bed first where the game would send them ("Sleep when injured" on, bandaged, a free
+bed of the squad's near, not on hold, sneaking or carrying someone) and comes back once healed; if the game hasn't sent them within 5 seconds they
+teach on, and get the chance again each game hour. More than 650 m from the spot (the game's own reach for jobs) nobody walks back alone.
 `TeachHere` keeps the spots by lasting id, saved under `apprenticeship-posts`. A walk that ends within 5 m has arrived; one that ends
 farther off is tried again after 10 seconds. A save loads without the mod.
 
