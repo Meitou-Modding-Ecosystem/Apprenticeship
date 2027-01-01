@@ -35,7 +35,7 @@ public static class LessonLines
     }
 
     public static LessonLine Waiting { get; } = new("Teaching", "No pupils yet",
-        "Nobody near is working at a trade they know well enough to teach.");
+        "Nobody is learning from them at the moment. They teach whoever works nearby at a trade they're well ahead in.");
 
     /// <summary>
     /// Why someone at work has no lesson, about the squadmate who could otherwise give one.

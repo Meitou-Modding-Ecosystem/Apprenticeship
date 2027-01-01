@@ -433,7 +433,7 @@ public sealed class TeachingSystem(ApprenticeshipSettings settings, Action<strin
         for (int slot = 0; slot < chars.Previous.Length; slot++)
         {
             ref readonly var hot = ref chars.Previous[slot];
-            if (!hot.Alive || chars.Cold(slot) is not { Stats: { } stats } cold || !Availability.Squadmate(world, cold)) continue;
+            if (!hot.Alive || chars.Cold(slot) is not { Stats: { } stats, Medical: not { Dead: true } } cold || !Availability.Squadmate(world, cold)) continue;   // a body still lies there
             var id = chars.IdOf(slot);
             var paid = Availability.PaidSite(cold, hot, world.Tick);
             bool active = cold.SkillInUseTick >= world.Tick - 1 || paid != null;

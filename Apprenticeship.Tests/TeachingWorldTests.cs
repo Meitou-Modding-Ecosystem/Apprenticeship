@@ -912,6 +912,52 @@ public class TeachingWorldTests
         Assert.Equal(arrived, TeachHere.Arrived(new Vector3(x, y, z), Vector3.Zero));
 
     [Fact]
+    public void Stop_teaching_lets_go_of_the_job_and_moving_the_post_keeps_its_place_in_the_list()
+    {
+        var t = new Town();
+        t.WithPosts();
+        t.Put("Hollin", 50, Vector3.One);
+        t.Press("Hollin");
+        t.AddJob("Hollin");
+        t.Press("Hollin");
+        Assert.Equal([TeachHere.Type, TaskType.OperateMachinery], t.Jobs("Hollin"));
+
+        t.AtPost("Hollin");
+        t.Press("Hollin", stop: true);
+        Assert.False(t.Running("Hollin"));
+        Assert.Equal([TaskType.OperateMachinery], t.Jobs("Hollin"));
+    }
+
+    [Theory]
+    [InlineData("out")]
+    [InlineData("caged")]
+    public void Nobody_is_sent_to_their_post_while_they_cannot_go(string why)
+    {
+        var t = new Town();
+        var posts = t.WithPosts();
+        t.Put("Hollin", 50, Vector3.One);
+        t.Press("Hollin");
+        Assert.True(t.CanRun(posts, "Hollin"));
+        t.AtPost("Hollin");
+        t.Hinder("Hollin", why);
+        t.Settle();
+        Assert.False(t.CanRun(posts, "Hollin"));
+        Assert.False(t.Running("Hollin"));
+    }
+
+    [Fact]
+    public void A_dead_teacher_is_not_named_as_the_one_who_could_teach()
+    {
+        var t = new Town();
+        t.Put("Hollin", 50, Vector3.One);
+        t.Cook("Kite", 10, Vector3.Zero);
+        t.Settle();
+        t.Kill("Hollin");
+        t.Settle();
+        Assert.Empty(t.Panel("Kite"));
+    }
+
+    [Fact]
     public void Taking_the_job_off_the_list_gives_up_the_post()
     {
         var t = new Town();
@@ -975,6 +1021,25 @@ public class TeachingWorldTests
         {
             Cold(name).Jobs.Add(Meitou.Simulation.Production.PermaJob.Untargeted(TeachHere.Type));
             Cold(name).Running = new RunningTask(CharacterTask.Idle, TeachHere.Type, TaskSource.Job, 0, default, null, Tick);
+        }
+
+        public void AtPost(string name) =>
+            Cold(name).Running = new RunningTask(CharacterTask.Idle, TeachHere.Type, TaskSource.Job, 0, default, null, Tick);
+
+        public bool Running(string name) => Cold(name).Running is { Row: TeachHere.Type };
+
+        public void AddJob(string name) => Cold(name).Jobs.Add(Meitou.Simulation.Production.PermaJob.Untargeted(TaskType.OperateMachinery));
+
+        public bool CanRun(TeachHere posts, string name)
+        {
+            Assert.True(_world.Characters.TryResolveNext(_ids[name], out int slot));
+            return posts.CanRun(_world, slot, 0).Can;
+        }
+
+        public void Hinder(string name, string why)
+        {
+            if (why == "out") Cold(name).Medical!.Kill();
+            else Cold(name).InSomething = Meitou.Simulation.Locks.HeldState.Imprisoned;
         }
 
         public TeachHere WithPosts()

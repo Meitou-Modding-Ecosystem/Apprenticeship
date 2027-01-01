@@ -3,6 +3,8 @@ using Meitou.Data.Gameplay.Ai;
 using Meitou.Modding;
 using Meitou.Simulation;
 using Meitou.Simulation.Ai;
+using Meitou.Simulation.FirstAid;
+using Meitou.Simulation.Locks;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Production;
 using Meitou.Simulation.Player;
@@ -52,10 +54,22 @@ public sealed class TeachHere : ITickSystem, IJobSource, IChooserOwner, IModSave
     /// </summary>
     public const int RetryTicks = 300;
 
+    /// <summary>
+    /// Ticks someone hurt is given to set off for bed (5 seconds). The game has reasons of its own not to send them (selected, standing outside
+    /// any place of the player's), and then they teach on.
+    /// </summary>
+    public const int BedTicks = 150;
+
+    /// <summary>
+    /// Game hours before someone hurt who did not go to bed is given the chance again.
+    /// </summary>
+    public const double BedAgainHours = 1;
+
     const int FormatVersion = 1;
 
     readonly Dictionary<ulong, Vector3> _posts = [];
     readonly Dictionary<ulong, long> _retry = [];
+    readonly Dictionary<ulong, (long Until, double Again)> _bed = [];     // hurt and let go for bed: until which tick, and when to ask again
     long _next = long.MinValue;
 
     /// <summary>
@@ -78,15 +92,20 @@ public sealed class TeachHere : ITickSystem, IJobSource, IChooserOwner, IModSave
     void Press(World world, TeachHereCommand press)
     {
         if (!world.Characters.TryResolveNext(press.Who, out int slot) || world.Characters.Cold(slot) is not { } cold) return;
-        cold.Jobs.RemoveAll(j => j.Type == Type);
         ulong id = TeachingSystem.Lasting(world, press.Who);
-        _posts.Remove(id);
         _retry.Remove(id);
-        if (!press.Stop && id != 0 && Availability.Squadmate(world, cold))
+        _bed.Remove(id);
+        Drop(world, slot);                                    // a walk to the old post, or the wait at it
+        if (press.Stop)
+        {
+            _posts.Remove(id);
+            cold.Jobs.RemoveAll(j => j.Type == Type);
+        }
+        else if (id != 0 && Availability.Squadmate(world, cold))
         {
             _posts[id] = world.Characters.Next[slot].Position;
-            cold.Jobs.Add(PermaJob.Untargeted(Type));
-            cold.Orders |= CharacterOrders.Jobs;
+            if (!cold.Jobs.Any(j => j.Type == Type)) cold.Jobs.Add(PermaJob.Untargeted(Type));   // a moved post keeps the job's place in the list
+            cold.Orders = (cold.Orders | CharacterOrders.Jobs) & ~AllJobsOff;
         }
         _next = long.MinValue;
     }
@@ -95,6 +114,12 @@ public sealed class TeachHere : ITickSystem, IJobSource, IChooserOwner, IModSave
 
     #region Job
 
+    /// <summary>
+    /// The engine's "every job off" (CharacterOrders.AllJobsOff, newer than the oldest supported Meitou, where the bit is unused): left set, a
+    /// load would turn the jobs switch off again.
+    /// </summary>
+    const CharacterOrders AllJobsOff = (CharacterOrders)256;
+
     static bool OnJob(CharacterCold? cold) => cold?.Running is { Source: TaskSource.Job, Row: Type };
 
     Vector3? PostOf(World world, int slot) =>
@@ -102,8 +127,60 @@ public sealed class TeachHere : ITickSystem, IJobSource, IChooserOwner, IModSave
 
     static bool At(World world, int slot, Vector3 post) => Vector3.Distance(world.Characters.Next[slot].Position, post) <= Reach;
 
+    /// <summary>
+    /// Ends the job's walk or wait, so that the Goal line doesn't go on naming it.
+    /// </summary>
+    static void Drop(World world, int slot)
+    {
+        if (OnJob(world.Characters.Cold(slot))) TaskStart.End(world, slot, TaskEnd.Stopped);
+    }
+
+    /// <summary>
+    /// Whether the character can go to their post or stand at it: up and about, and not wanted in bed. Someone hurt goes to bed first where the
+    /// game would send them ("Sleep when injured"), which every listed job comes before, and stays there until healed.
+    /// </summary>
+    bool Able(World world, int slot)
+    {
+        if (world.Characters.Cold(slot) is not { Medical.Incapacitated: false } cold || !cold.CarriedBy.IsNone) return false;
+        if (cold.InSomething == HeldState.Bed) return !Hurt(cold);
+        if (cold.InSomething != HeldState.None) return false;
+
+        return !WantedInBed(world, slot, cold)
+            || _bed.TryGetValue(TeachingSystem.Lasting(world, world.Characters.IdOf(slot)), out var wait) && world.Tick >= wait.Until;
+    }
+
+    static bool Hurt(CharacterCold cold) =>
+        cold is { Medical: { } medical, Race: { } race } && medical.RestedLevel(race, 0.5f) <= RowStates.RestedPast;
+
+    /// <summary>
+    /// Whether "Sleep when injured" has a bed of the squad's for them. Nobody on hold, sneaking or carrying someone is sent.
+    /// </summary>
+    static bool WantedInBed(World world, int slot, CharacterCold cold) =>
+        Hurt(cold) && !Orders.Holding(cold) && (cold.Orders & CharacterOrders.Sneak) == 0 && cold.Carrying.IsNone
+        && (SquadAiRules.For(world, cold) & SquadAi.Sleep) != 0 && FirstAidSystem.OrganicAidNeed(world, cold) <= 0
+        && world.Systems.OfType<BedSystem>().FirstOrDefault()?.FindFor(world, slot) is { } bed && bed.Owner == cold.Faction;
+
+    /// <summary>
+    /// Once a second: starts, renews or clears the time a hurt holder is let go for bed.
+    /// </summary>
+    void GiveBedTime(World world, int slot, CharacterCold cold, ulong id)
+    {
+        bool going = cold.InSomething == HeldState.Bed || cold.Running is { Implicit: true, Row: TaskType.GoHomeAndGoToBed };
+        if (going || !WantedInBed(world, slot, cold)) _bed.Remove(id);
+        else if (!_bed.TryGetValue(id, out var wait) || world.GameHours >= wait.Again)
+            _bed[id] = (world.Tick + BedTicks, world.GameHours + BedAgainHours);
+    }
+
+    /// <summary>
+    /// Whether the post is out of the game's own reach for jobs (650 m): a teacher taken on a trip does not walk home alone.
+    /// </summary>
+    static bool TooFar(World world, int slot, Vector3 post) =>
+        Vector3.DistanceSquared(world.Characters.Next[slot].Position, post) >= ProductionSystem.JobRangeSq;
+
     public DecisionCheck CanRun(World world, int slot, int k) =>
-        PostOf(world, slot) is null ? DecisionCheck.No(null) : OnJob(world.Characters.Cold(slot)) ? DecisionCheck.Runs : DecisionCheck.Run;
+        PostOf(world, slot) is not { } post || !Able(world, slot) ? DecisionCheck.No(null)
+        : OnJob(world.Characters.Cold(slot)) ? DecisionCheck.Runs
+        : TooFar(world, slot, post) ? DecisionCheck.No(null) : DecisionCheck.Run;
 
     public void Start(World world, int slot, int k)
     {
@@ -115,14 +192,12 @@ public sealed class TeachHere : ITickSystem, IJobSource, IChooserOwner, IModSave
     static void Wait(World world, int slot, int k) =>
         TaskStart.Start(world, slot, new TaskRequest(CharacterTask.Idle, Type, TaskSource.Job) { Job = k });
 
-    public void Stop(World world, int slot, int k)
-    {
-        if (OnJob(world.Characters.Cold(slot))) TaskStart.Stand(world.Characters, slot);
-    }
+    public void Stop(World world, int slot, int k) => Drop(world, slot);
 
     /// <summary>
     /// Once a second: a holder whose walk ended waits at the post; one moved off it walks back; one whose walk ended short waits where they got to
-    /// and tries again later; one whose job the player took off the list stands. A job loaded without its post takes the spot they stand on.
+    /// and tries again later; one whose job the player took off the list,
+    /// or whose jobs switch is off, is let go. A job loaded without its post takes the spot they stand on.
     /// </summary>
     public void SlowWorld(World world)
     {
@@ -138,7 +213,7 @@ public sealed class TeachHere : ITickSystem, IJobSource, IChooserOwner, IModSave
             int k = cold.Jobs.Count == 0 ? -1 : cold.Jobs.FindIndex(j => j.Type == Type);
             if (k < 0)
             {
-                if (OnJob(cold)) TaskStart.Stand(table, slot);
+                Drop(world, slot);
                 continue;
             }
 
@@ -148,7 +223,19 @@ public sealed class TeachHere : ITickSystem, IJobSource, IChooserOwner, IModSave
             held.Add(id);
             if (!_posts.TryGetValue(id, out var post)) _posts[id] = post = table.Next[slot].Position;
             shown[who] = post;
-            if (!OnJob(cold) || (CharacterTask)table.Next[slot].Task != CharacterTask.Idle) continue;
+            GiveBedTime(world, slot, cold, id);
+            if (!OnJob(cold)) continue;
+            if (!Orders.Has(cold, CharacterOrders.Jobs) || !Able(world, slot))
+            {
+                Drop(world, slot);
+                continue;
+            }
+            if ((CharacterTask)table.Next[slot].Task != CharacterTask.Idle) continue;
+            if (TooFar(world, slot, post))
+            {
+                Drop(world, slot);
+                continue;
+            }
 
             if (Arrived(table.Next[slot].Position, post))
             {
@@ -167,6 +254,7 @@ public sealed class TeachHere : ITickSystem, IJobSource, IChooserOwner, IModSave
         {
             _posts.Remove(id);
             _retry.Remove(id);
+            _bed.Remove(id);
         }
         _shown = shown;
     }
@@ -199,6 +287,7 @@ public sealed class TeachHere : ITickSystem, IJobSource, IChooserOwner, IModSave
     {
         _posts.Clear();
         _retry.Clear();
+        _bed.Clear();
         using var r = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         try
         {
