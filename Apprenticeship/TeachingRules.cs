@@ -14,6 +14,9 @@ public readonly record struct Candidate(int Id, float Level, float Distance, boo
 /// <summary>What a lesson does to one gain: the multiplier, and the level at which the teacher has nothing more to teach.</summary>
 public readonly record struct Lesson(int Teacher, float Multiplier, float StopLevel);
 
+/// <summary>What keeps a squadmate who knows enough from teaching someone.</summary>
+public enum Hindrance { Far, Fighting, NotAwake, Busy, Full }
+
 public sealed record TeachingSettings
 {
     public int MaxPupils { get; init; } = 3;
@@ -106,6 +109,24 @@ public static class TeachingRules
         }
         if (best is not { } t) return null;
         return new Lesson(t.Id, bestGives, StopLevel(t.Level, s));
+    }
+
+    /// <summary>How many times the teaching range away someone is still worth naming as too far.</summary>
+    public const float FarRanges = 4;
+
+    /// <summary>For a worker nobody teaches: who could if one thing were different, and what is in the way. Someone in range comes first, then the
+    /// nearer, the lower id. Null when nobody near is far enough ahead.</summary>
+    public static (int Id, Hindrance Why)? Missed(float learnerLevel, IEnumerable<Candidate> candidates, TeachingSettings s)
+    {
+        Candidate? best = null;
+        foreach (var c in candidates)
+        {
+            if (c.Level - learnerLevel < s.MinGap || learnerLevel >= StopLevel(c.Level, s) || c.Distance > s.Range * FarRanges) continue;
+            if (best is not { } b || c.Distance < b.Distance || (c.Distance == b.Distance && c.Id < b.Id)) best = c;
+        }
+        if (best is not { } t) return null;
+        return (t.Id, t.Distance > s.Range ? Hindrance.Far : t.InCombat ? Hindrance.Fighting : !t.Awake ? Hindrance.NotAwake :
+            !t.Idle && !t.SameMachine ? Hindrance.Busy : Hindrance.Full);
     }
 
     /// <summary>The gain's amount after a lesson. The cap is left as it came: it shapes the game's curve (each gain adds amount x

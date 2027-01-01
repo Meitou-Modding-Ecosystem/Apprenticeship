@@ -15,11 +15,11 @@ namespace Apprenticeship;
 public static class Availability
 {
     /// <summary>
-    /// Idle: not working a machine, not in a bed or cage, not carried, and standing or wandering (no walk, attack, treatment or haul under way).
+    /// Idle: not working a machine (waiting at a <see cref="TeachHere"/> post is idle), not in a bed or cage, not carried, and standing or wandering (no walk, attack, treatment or haul under way).
     /// Read in the serial step only.
     /// </summary>
     public static bool Idle(CharacterCold cold, in CharacterHot hot) =>
-        !cold.Operating && cold.ActionClip is null && cold.Running is not { Source: TaskSource.Job, Task: CharacterTask.Idle }
+        !cold.Operating && cold.ActionClip is null && (cold.Running is not { Source: TaskSource.Job, Task: CharacterTask.Idle } run || run.Row == TeachHere.Type)
         && cold.InSomething == HeldState.None && cold.CarriedBy.IsNone
         && (CharacterTask)hot.Task is CharacterTask.Idle or CharacterTask.Wander;
 

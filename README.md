@@ -20,10 +20,11 @@ the trades. Paid lessons with masters are still in design. Needs no other mod. G
 
 Task types (`AddGoalType`, `AddJobType`) and dialogue codes (`AddDialogueCondition`, `AddDialogueEffect`) are shared by every loaded mod, and the
 game refuses a mod that claims one already taken ([mod number blocks](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/numbers.md)).
-Apprenticeship claims none yet; the masters' dialogue (design phase 6) will need a block.
+Block 5400-5499. The masters' dialogue (design phase 6) will take its codes from it too.
 
 | Number | Pool | Use |
 | --- | --- | --- |
+| 5400 | task type (job) | "Teach here" (`TeachHere.Type`) |
 
 ## Layout
 

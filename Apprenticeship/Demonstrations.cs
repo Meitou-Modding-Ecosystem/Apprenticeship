@@ -66,6 +66,24 @@ public static class Demonstrations
         if (dx * dx + dz * dz > 1e-4f) n.Yaw = MathF.Atan2(dx, dz);
     }
 
+    #region The tool
+
+    const string ToolKey = ApprenticeshipMod.Id + ".tool";
+
+    /// <summary>
+    /// Puts <paramref name="mesh"/> in the character's hand, on the bone the game hangs an operator's tool on. Drawn only: nothing of it is in
+    /// their inventory or the save.
+    /// </summary>
+    public static void Hold(CharacterCold cold, string mesh) =>
+        cold.SetBoneMesh(new BoneMesh(ToolKey, mesh, "Bip01 Prop2", System.Numerics.Vector3.Zero, System.Numerics.Quaternion.Identity));
+
+    /// <summary>
+    /// Takes the tool away again.
+    /// </summary>
+    public static void PutAway(CharacterCold cold) => cold.RemoveBoneMesh(ToolKey);
+
+    #endregion
+
     #region The clip (Meitou 0.29)
 
     /// <summary>
