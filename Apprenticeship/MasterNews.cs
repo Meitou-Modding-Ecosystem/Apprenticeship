@@ -23,14 +23,17 @@ public static class MasterNews
 
     /// <summary>The History line for a lesson.</summary>
     public static string Lesson(string student, string skill, RosterMaster m, string place) =>
-        $"{student} took a lesson in {Subject(skill)} from {m.Name} at {place}.";
+        string.IsNullOrWhiteSpace(place)
+            ? $"{student} took a lesson in {Subject(skill)} from {m.Name}."
+            : $"{student} took a lesson in {Subject(skill)} from {m.Name} at {place}.";
 
     /// <summary>A skill-screen name as a sentence says it: "Weapon Smith" is weapon smithing, "Field Medic" field medicine.</summary>
     public static string Subject(string skill) => skill switch
     {
         "Weapon Smith" => "weapon smithing",
         "Armour Smith" => "armour smithing",
-        "Bow Smith" => "bow smithing",
+        "Crossbow Smith" => "crossbow smithing",
+        "Engineer" => "engineering",
         "Field Medic" => "field medicine",
         "Melee Defence" => "melee defence",
         _ => skill.ToLowerInvariant(),

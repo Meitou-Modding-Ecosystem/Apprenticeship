@@ -1,26 +1,30 @@
 # Apprenticeship
 
+[Steam Workshop · 0.4.0 Beta](https://steamcommunity.com/sharedfiles/filedetails/?id=3856705467) · [Workshop build's source](https://github.com/Meitou-Modding-Ecosystem/Apprenticeship/tree/1f3f70feb393bc78720f93acfbe9190b694597ca)
+
 A [MeitouClient](https://github.com/Meitou-Modding-Ecosystem/MeitouClient) code mod for Kenshi: squadmates teach each other
-the trades, and named masters out in the world sell lessons. Needs no other mod. GPL-3.0-or-later.
+the trades. Paid lessons with masters are still in design. Needs no other mod. GPL-3.0-or-later.
 
 - What the mod does now and its settings: [docs/apprenticeship.md](docs/apprenticeship.md). The full design and its open questions:
   [docs/design.md](docs/design.md).
 - Build and run locally with Visual Studio, VS Code or the terminal (this repo's engine or the installed launcher, deployed to the game): [docs/play.md](docs/play.md).
+- Testing a beta build in the game, step by step: [docs/playtest.md](docs/playtest.md).
 - Setting up the repos on your machine: [docs/local-development.md](docs/local-development.md).
 - Instructing agents on a change that spans repos: [docs/agents-across-repos.md](docs/agents-across-repos.md).
 - Agent rules for the engine pin, versions, CI and releases: [CLAUDE.md](CLAUDE.md) (same as `AGENTS.md`); step-by-step procedures:
   `.claude/skills/meitou-engine-release`.
 - Checking a built mod against the newest Meitou release (CI does it on every PR): [docs/refcheck.md](docs/refcheck.md).
-- Publishing the mod to the Steam Workshop for the first time, then on every release: [docs/steam-workshop.md](docs/steam-workshop.md).
+- [Workshop description (BBCode)](docs/workshop.md) and [manual SteamCMD updates](docs/steam-workshop.md).
 
 ## Numbers
 
 Task types (`AddGoalType`, `AddJobType`) and dialogue codes (`AddDialogueCondition`, `AddDialogueEffect`) are shared by every loaded mod, and the
 game refuses a mod that claims one already taken ([mod number blocks](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/numbers.md)).
-Apprenticeship claims none yet; the masters' dialogue (design phase 6) will need a block.
+Block 5400-5499. The masters' dialogue (design phase 6) will take its codes from it too.
 
 | Number | Pool | Use |
 | --- | --- | --- |
+| 5400 | task type (job) | "Teach here" (`TeachHere.Type`) |
 
 ## Layout
 

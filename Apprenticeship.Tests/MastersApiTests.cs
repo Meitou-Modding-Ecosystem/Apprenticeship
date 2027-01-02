@@ -78,7 +78,7 @@ public class MastersApiTests
         MastersApi.Publish([new MasterState("smith", true, true, true)]);
         var row = MastersApi.Rows()[1];
         Assert.Equal("smith", row["Id"]);
-        Assert.Equal("Weapon Smith,Armour Smith,Bow Smith", row["Skills"]);
+        Assert.Equal("Weapon Smith,Armour Smith,Crossbow Smith", row["Skills"]);
         Assert.Equal("Catun", row["Place"]);
         Assert.Equal(true, row["Settled"]);
     }

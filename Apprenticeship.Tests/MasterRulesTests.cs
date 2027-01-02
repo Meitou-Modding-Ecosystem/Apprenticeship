@@ -3,7 +3,7 @@ namespace Apprenticeship.Tests;
 public class MasterRulesTests
 {
     static readonly MasterSettings S = new();
-    static readonly Master Smith = new("Old Ashwright", ["Weapon Smith", "Armour Smith", "Bow Smith"], 100, "Ashlands");
+    static readonly Master Smith = new("Old Ashwright", ["Weapon Smith", "Armour Smith", "Crossbow Smith"], 100, "Ashlands");
 
     static StudentHistory Had(string master, params string[] skills) =>
         new(new Dictionary<string, IReadOnlySet<string>> { [master] = new HashSet<string>(skills) });
@@ -24,7 +24,7 @@ public class MasterRulesTests
     public void The_second_lesson_costs_more_than_the_first()
     {
         Assert.Equal(25000, MasterRules.Price(Smith, StudentHistory.None, S));
-        Assert.Equal(35000, MasterRules.Price(Smith, Had(Smith.Name, "Bow Smith"), S));
+        Assert.Equal(35000, MasterRules.Price(Smith, Had(Smith.Name, "Crossbow Smith"), S));
         Assert.Equal(25000, MasterRules.Price(Smith, Had("Someone Else", "Cooking"), S));   // each master counts their own
     }
 
@@ -46,13 +46,13 @@ public class MasterRulesTests
         Assert.Equal(LessonRefusal.CannotPay, MasterRules.Check(Smith, "Weapon Smith", 70, once, 30000, S));
 
         var twice = Had(Smith.Name, "Armour Smith", "Weapon Smith");
-        Assert.Equal(LessonRefusal.TaughtEnough, MasterRules.Check(Smith, "Bow Smith", 70, twice, 100000, S));
+        Assert.Equal(LessonRefusal.TaughtEnough, MasterRules.Check(Smith, "Crossbow Smith", 70, twice, 100000, S));
     }
 
     [Fact]
     public void The_second_lesson_is_the_last_and_earns_the_parting_remark()
     {
         Assert.False(MasterRules.Last(Smith, StudentHistory.None, S));
-        Assert.True(MasterRules.Last(Smith, Had(Smith.Name, "Bow Smith"), S));
+        Assert.True(MasterRules.Last(Smith, Had(Smith.Name, "Crossbow Smith"), S));
     }
 }

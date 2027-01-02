@@ -1,10 +1,61 @@
 [
   {
+    "version": "0.4.0",
+    "lines": [
+      "Select someone to see who they're teaching, who's teaching them, or why there's no lesson.",
+      "New Teach here button by the jobs list: a teacher stays on that spot and comes back after a fight.",
+      "Teachers now hold a pickaxe or hoe when they show how it's done (Meitou 0.29 or newer).",
+      "New pages on teaching in the Tutorials window (Meitou 0.61 or newer)."
+    ]
+  },
+  {
+    "version": "0.3.1",
+    "lines": [
+      "Pupils keep their place with a teacher when someone else starts work.",
+      "The note on Work Bars is shorter, so less of it gets cut off."
+    ]
+  },
+  {
+    "version": "0.3.0",
+    "lines": [
+      "Teachers take one pupil at first, two at level 40 and three at 60.",
+      "You can change the limits or share the bonus between pupils.",
+      "Work the same machine together for half the usual teaching bonus.",
+      "Paid work with Work For Cats can now count towards lessons."
+    ]
+  },
+  {
+    "version": "0.2.1",
+    "lines": [
+      "Animals in your squad no longer teach or take part in lessons."
+    ]
+  },
+  {
     "version": "0.2.0",
     "lines": [
-      "Squad teaching: someone standing about near a squadmate at work, well ahead of them in that trade, teaches them, and they learn up to twice as fast.",
-      "A notice when a lesson starts, and when someone has learned all their teacher can give. Both can be turned off in the mod's settings.",
-      "Works with Meitou 0.23.0 and newer again."
+      "Squadmates can now teach one another as they work, even across squads.",
+      "Leave a teacher standing idle within 15 metres, more than 10 levels ahead.",
+      "Lessons go by trained skill. The teacher who helps most takes the lesson.",
+      "By default, pupils earn up to 1.75 times the usual experience.",
+      "Once the gap falls to 10 levels, the pupil carries on at the usual rate.",
+      "If the gap widens again, lessons count towards the bond once more.",
+      "Time at lessons together builds a bond that stays when you save.",
+      "After ten days together at lessons, a pupil can earn twice the usual experience.",
+      "You’ll get a notice when a lesson starts and when the pupil has learnt all they can.",
+      "If either dies after a day or more of lessons together, you’ll hear of the loss.",
+      "The game log sums up each day’s lessons.",
+      "Notices now say crossbow smithing and engineering.",
+      "Teachers offer the odd word of advice and turn to show pupils the work.",
+      "On Meitou 0.29 or later they can act it out. On older versions they only turn.",
+      "Switch off lessons, notices, advice or demonstrations in Settings.",
+      "You can set the range, the level gap and both ends of the bonus.",
+      "Work Bars 0.2.0 or later shows the teacher and bonus on the pupil’s work bar.",
+      "With KenZzz, weary teachers give half the bonus and spent ones a quarter.",
+      "Fiefdom’s independent squads and slaves your faction owns sit lessons out.",
+      "Autonomous squads in The Wasteland Remembers can still have lessons.",
+      "Teachers speak less often with The Wasteland Remembers.",
+      "With WastelandApi 8 or later, it also records lesson time and graduations.",
+      "Works with Meitou 0.23.0 and later again."
     ]
   },
   {

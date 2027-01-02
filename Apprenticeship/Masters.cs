@@ -16,8 +16,8 @@ public static class Masters
 {
     public static readonly IReadOnlyList<RosterMaster> Roster =
     [
-        new("machinist", "Tollan", ["Robotics", "Engineering", "Science"], "The Deadlands", "Black Desert City", "World's End"),
-        new("smith", "Old Ashwright", ["Weapon Smith", "Armour Smith", "Bow Smith"], "The Ashlands", "Cat-Lon's Exile", "Catun"),
+        new("machinist", "Tollan", ["Robotics", "Engineer", "Science"], "The Deadlands", "Black Desert City", "World's End"),
+        new("smith", "Old Ashwright", ["Weapon Smith", "Armour Smith", "Crossbow Smith"], "The Ashlands", "Cat-Lon's Exile", "Catun"),
         new("surgeon", "Doc Murrow", ["Field Medic", "Cooking"], "The Fog Islands", "Mongrel", "Black Scratch"),
         new("farmer", "Rennet", ["Farming", "Labouring"], "The Hidden Forest", "Flotsam Village", "Flotsam Village"),
         new("fighter", "Gorran", ["Heavy Weapons", "Blunt", "Melee Defence"], "The Spider Plains", "Last Stand", "Admag"),

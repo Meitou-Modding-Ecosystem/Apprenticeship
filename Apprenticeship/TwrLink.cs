@@ -5,7 +5,7 @@ using System.Reflection;
 namespace Apprenticeship;
 
 /// <summary>Calls into TWR's <c>WastelandApi</c>, if it is loaded. Call from the game thread (TWR asks for it).</summary>
-internal sealed class TwrLink(Func<Type?> find)
+public sealed class TwrLink(Func<Type?> find)
 {
     /// <summary>The link to the TWR this game loaded.</summary>
     public static TwrLink Live() => new(() => AppDomain.CurrentDomain.GetAssemblies()
@@ -41,6 +41,29 @@ internal sealed class TwrLink(Func<Type?> find)
 
     /// <summary>TWR never makes this character a rival nor renames them (TWR 6+). By Meitou lasting id.</summary>
     public bool LeaveAlone(ulong lastingId) => Call(6, "LeaveAloneId", lastingId, ApprenticeshipMod.Id);
+
+    /// <summary>The most game seconds TWR takes in one <see cref="Teaching"/> call.</summary>
+    public const double MaxTeachingSeconds = 3600;
+
+    /// <summary>
+    /// Game seconds one of the squad spent teaching another a skill (skill-screen name) since the last report (TWR 8+: hours in the squad
+    /// record, teaching titles). Seconds outside (0, <see cref="MaxTeachingSeconds"/>] are not sent: TWR would drop them.
+    /// </summary>
+    public bool Teaching(ulong teacher, ulong learner, string skill, double seconds) =>
+        seconds is > 0 and <= MaxTeachingSeconds && Call(8, "Teaching", teacher, learner, skill, seconds, ApprenticeshipMod.Id);
+
+    /// <summary>A learner has all a teacher can give in a skill (TWR 8+: TWR writes the History line and counts the apprentice). Once per pair.</summary>
+    public bool Graduated(ulong teacher, ulong learner, string skill) =>
+        Call(8, "Graduated", teacher, learner, skill, ApprenticeshipMod.Id);
+
+    /// <summary>
+    /// A lesson from a master: TWR 8+ writes the History line itself (<c>MasterLesson</c>); an older TWR gets the same line as a
+    /// <see cref="Note"/>. <paramref name="town"/> may be empty.
+    /// </summary>
+    public bool MasterLesson(ulong student, string studentName, RosterMaster master, string skill, string town) =>
+        Version >= 8
+            ? Call(8, "MasterLesson", student, master.Name, skill, town ?? "", ApprenticeshipMod.Id)
+            : Note(MasterNews.Lesson(studentName, skill, master, town));
 
     /// <summary>A line in the squad's History (TWR 1+).</summary>
     public bool Note(string text) => Call(1, "Note", text);

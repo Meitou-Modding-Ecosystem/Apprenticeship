@@ -45,11 +45,11 @@ public class TeachingRulesTests
 
     [Theory]
     [InlineData(10, 0, 1.5)]
-    [InlineData(25, 0, 1.75)]
-    [InlineData(40, 0, 2.0)]
-    [InlineData(90, 0, 2.0)]                           // never past the maximum
-    [InlineData(40, 5, 2.125)]                         // half a full bond
-    [InlineData(40, 50, 2.25)]                         // the bond's bonus is capped
+    [InlineData(25, 0, 1.625)]
+    [InlineData(40, 0, 1.75)]
+    [InlineData(90, 0, 1.75)]                          // never past the maximum
+    [InlineData(40, 5, 1.875)]                         // half a full bond
+    [InlineData(40, 50, 2.0)]                          // the bond's bonus is capped
     public void The_multiplier_grows_with_the_gap_and_the_bond(float gap, float bondDays, float expected) =>
         Assert.Equal(expected, TeachingRules.Multiplier(gap, bondDays, S), 3);
 
@@ -66,4 +66,17 @@ public class TeachingRulesTests
     [Fact]
     public void Turned_off_means_no_lessons() =>
         Assert.Null(TeachingRules.Find("Cooking", GainSource.Work, 10, [Free(1, 80)], NoBond, S with { Enabled = false }));
+
+    [Theory]
+    [InlineData(0, 2f)]
+    [InlineData(1, 2f)]                                       // Drowsy
+    [InlineData(2, 1.5f)]                                     // Weary: -50% of the boost
+    [InlineData(3, 1.25f)]                                    // Spent: -75%
+    [InlineData(9, 1.25f)]                                    // past the list: its last
+    public void A_tired_teacher_loses_part_of_the_boost(int stacks, float times) =>
+        Assert.Equal(times, TeachingRules.Tired(2f, stacks, new TeachingSettings()), 4);
+
+    [Fact]
+    public void Tiredness_never_slows_a_learner_below_the_normal_rate() =>
+        Assert.True(TeachingRules.Tired(1.5f, 3, new TeachingSettings { TiredCuts = [0, 1, 1, 2] }) >= 1);
 }
