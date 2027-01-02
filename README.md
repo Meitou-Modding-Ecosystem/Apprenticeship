@@ -1,6 +1,6 @@
 # Apprenticeship
 
-[Steam Workshop · 0.3.1 Beta](https://steamcommunity.com/sharedfiles/filedetails/?id=3856705467) · [Workshop build's source](https://github.com/Meitou-Modding-Ecosystem/Apprenticeship/tree/7c138ddb2b53e7096ca0ae69c255e26231d4fabf)
+[Steam Workshop · 0.4.0 Beta](https://steamcommunity.com/sharedfiles/filedetails/?id=3856705467) · [Workshop build's source](https://github.com/Meitou-Modding-Ecosystem/Apprenticeship/tree/1f3f70feb393bc78720f93acfbe9190b694597ca)
 
 A [MeitouClient](https://github.com/Meitou-Modding-Ecosystem/MeitouClient) code mod for Kenshi: squadmates teach each other
 the trades. Paid lessons with masters are still in design. Needs no other mod. GPL-3.0-or-later.
